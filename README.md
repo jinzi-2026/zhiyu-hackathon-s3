@@ -61,10 +61,13 @@ npm run start
 
 | 平台 | 配置文件 | 一键方式 | 数据持久化 |
 |---|---|---|---|
+| 魔搭创空间 | `Dockerfile`（docker SDK） | `powershell -File scripts/deploy-modelscope.ps1` | `/mnt/workspace`（需先绑定阿里云账号） |
 | Render | `render.yaml` | Dashboard → New → Blueprint | 免费实例无（重启自动重新播种演示数据） |
 | Railway | `railway.json` | GitHub 连接即部署 | Volume |
 | Fly.io | `fly.toml` + `Dockerfile` | `fly deploy` | Volume |
 | 自有云主机 | — | `npm ci && npm run build && npm run start` | 本地磁盘 |
+
+魔搭创空间（国内访问最快）见 **[MODELSCOPE.md](./MODELSCOPE.md)**：Docker SDK 强制要求监听 `0.0.0.0:7860`，且**必须先绑定阿里云账号并通过实名认证**，否则接口直接返回 `[E3021] 未绑定阿里云账号`。
 
 关键点：
 

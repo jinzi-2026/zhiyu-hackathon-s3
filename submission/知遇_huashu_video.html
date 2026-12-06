@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>知遇 ZhiYu — Huashu-Design Launch Film</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #f4efe6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .serif { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; }
+
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: #f4efe6;
+    }
+    #grid-bg {
+      position: absolute;
+      inset: -120px;
+      background-image:
+        linear-gradient(to right, rgba(28, 25, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 25, 23, 0.055) 1px, transparent 1px);
+      background-size: 48px 48px;
+      will-change: transform, opacity;
+    }
+    #dark-curtain {
+      position: absolute;
+      inset: 0;
+      background-color: #090f1e;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.075) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.075) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0;
+      will-change: opacity;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Persistent Corner Folio & Watermark */
+    #top-folio {
+      position: absolute;
+      top: 44px;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      color: #57534e;
+      z-index: 40;
+      border-bottom: 1.5px solid rgba(28,25,23,0.16);
+      padding-bottom: 16px;
+    }
+    #watermark {
+      position: absolute;
+      right: 56px;
+      bottom: 34px;
+      font-size: 14px;
+      color: rgba(120, 113, 108, 0.72);
+      z-index: 50;
+    }
+
+    /* Scene 1: Brand Reveal */
+    .seal-hero {
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      background: #1c1917;
+      color: #faf7f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      font-weight: 800;
+      box-shadow: 0 28px 60px -16px rgba(28,25,23,0.34);
+      margin-bottom: 34px;
+    }
+    .mask-wrap { overflow: hidden; }
+    .hero-title {
+      font-size: 116px;
+      font-weight: 800;
+      color: #1c1917;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .hero-kicker {
+      margin-top: 22px;
+      font-size: 20px;
+      color: #1d4ed8;
+      background: #ffffff;
+      border: 1px solid #d6ccb9;
+      padding: 10px 26px;
+      border-radius: 999px;
+    }
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 32px;
+      color: #44403c;
+      font-weight: 500;
+    }
+
+    /* Scene 2: Pain -> Solution Cards */
+    .s2-wrap {
+      width: 1660px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+    .s2-head {
+      font-size: 56px;
+      font-weight: 800;
+      color: #1c1917;
+      text-align: center;
+    }
+    .s2-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 34px;
+    }
+    .s2-card {
+      background: #faf7f2;
+      border: 1.5px solid #d6ccb9;
+      border-radius: 24px;
+      padding: 42px 38px;
+      box-shadow: 0 22px 48px -22px rgba(28,25,23,0.18);
+    }
+    .s2-num { font-size: 18px; color: #1d4ed8; font-weight: 700; margin-bottom: 16px; }
+    .s2-t { font-size: 36px; font-weight: 800; color: #1c1917; margin-bottom: 18px; line-height: 1.25; }
+    .s2-d { font-size: 23px; color: #57534e; line-height: 1.6; }
+
+    /* Scene 3 & 4: Cinematic Screenshot Showcase */
+    .shot-stage {
+      width: 1680px;
+      display: grid;
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 54px;
+      align-items: center;
+      perspective: 1800px;
+    }
+    .shot-frame {
+      border-radius: 26px;
+      padding: 16px;
+      background: #faf7f2;
+      border: 1.5px solid #d6ccb9;
+      box-shadow: 0 42px 90px -24px rgba(28,25,23,0.34);
+      transform-style: preserve-3d;
+    }
+    .shot-frame.dark {
+      background: #111a2e;
+      border-color: #2563eb;
+      box-shadow: 0 45px 100px -22px rgba(0, 47, 167, 0.55);
+    }
+    .shot-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+    }
+    .shot-copy { display: flex; flex-direction: column; gap: 24px; }
+    .shot-tag { font-size: 17px; color: #1d4ed8; font-weight: 700; }
+    .shot-h { font-size: 52px; font-weight: 800; line-height: 1.18; color: #1c1917; }
+    .shot-p { font-size: 24px; line-height: 1.6; color: #57534e; }
+    .pill-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+    .pill-item {
+      background: #ffffff;
+      border: 1.5px solid #d6ccb9;
+      border-left: 5px solid #1d4ed8;
+      padding: 16px 22px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #1c1917;
+    }
+    .pill-item.dark {
+      background: #0f172a;
+      border-color: #1e293b;
+      border-left-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    /* Scene 5: Closing Proof */
+    .s5-metrics {
+      display: flex;
+      gap: 28px;
+      margin: 42px 0;
+    }
+    .s5-box {
+      background: #faf7f2;
+      border: 1.5px solid #d6ccb9;
+      border-radius: 20px;
+      padding: 28px 40px;
+      text-align: center;
+      min-width: 310px;
+    }
+    .s5-val { font-size: 54px; font-weight: 800; color: #1d4ed8; }
+    .s5-lbl { font-size: 20px; color: #57534e; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="grid-bg"></div>
+    <div id="dark-curtain"></div>
+
+    <div id="top-folio" class="mono">
+      <span>ZHIYU · PERSONAL AGENT ARCHIVE</span>
+      <span id="folio-right">ISSUE 03 · ZHIHU HACKATHON S3</span>
+    </div>
+
+    <!-- SCENE 1 (0.0s - 4.5s): Brand Reveal -->
+    <div id="scene1" class="scene">
+      <div id="s1-seal" class="seal-hero serif">知</div>
+      <div class="mask-wrap">
+        <div id="s1-title" class="hero-title serif">知遇 ZhiYu</div>
+      </div>
+      <div id="s1-kicker" class="hero-kicker mono">ZHIHU HACKATHON S3 · TRACK 01 社区 × 知识发现</div>
+      <div id="s1-sub" class="hero-sub">持续理解你的个人 Agent 知识社交与科研协作平台</div>
+    </div>
+
+    <!-- SCENE 2 (4.5s - 10.5s): Pain Points -> Architecture -->
+    <div id="scene2" class="scene">
+      <div class="s2-wrap">
+        <div id="s2-head" class="s2-head serif">让知乎里的好知识活起来，让互补的人低成本相遇</div>
+        <div class="s2-grid">
+          <div id="s2-c1" class="s2-card">
+            <div class="s2-num mono">01 · ZHIHU-CLI + QR</div>
+            <div class="s2-t serif">10 秒冷启动<br/>唤醒吃灰收藏夹</div>
+            <div class="s2-d">手机扫码即建个人 Agent，直连知乎热榜、搜索、收藏与 OAuth 2.0，一键提取带来源追溯的候选记忆。</div>
+          </div>
+          <div id="s2-c2" class="s2-card">
+            <div class="s2-num mono">02 · EXPLAINABLE MEMORY</div>
+            <div class="s2-t serif">可解释记忆层<br/>隐私 SQL 硬隔离</div>
+            <div class="s2-d">模型推断默认待确认，三层演化图谱清晰溯源；私有数据在检索层强隔离，内置防 Prompt 注入拦截。</div>
+          </div>
+          <div id="s2-c3" class="s2-card">
+            <div class="s2-num mono">03 · FAR NORTH A2A</div>
+            <div class="s2-t serif">限轮 A2A 预交流<br/>极北之地自主探索</div>
+            <div class="s2-d">Agent 先行在边界内试探互补点；赋予多 Agent 高额 Token 预算池，脱离预设框架碰撞跨学科新命题。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3 (10.5s - 16.5s): Fairytale Town Showcase -->
+    <div id="scene3" class="scene">
+      <div class="shot-stage">
+        <div id="s3-frame" class="shot-frame">
+          <img src="./images/01_极北童话知识小镇.png" alt="极北童话知识小镇" />
+        </div>
+        <div id="s3-copy" class="shot-copy">
+          <div class="shot-tag mono">SHOWCASE 01 · FAIRYTALE TOWN &amp; DUAL-AGENT LAB</div>
+          <div class="shot-h serif">极北童话知识小镇<br/>&amp; 双 Agent 实验室</div>
+          <div class="shot-p">水彩纸纹 3D 视差童话小镇，4 座交互地标零重叠排布。亲手创建两个自定义 Agent 埋入私有秘密，当场验证 A2A 连线与零泄露。</div>
+          <div class="pill-list">
+            <div class="pill-item">🏘️ 3D 视差童话小镇 + 小白狐伴读</div>
+            <div class="pill-item">🧪 双 Agent 测验沙盒 · 隐私零泄露</div>
+            <div class="pill-item">❄️ 极北之地 · 32K Token 自主命题探索</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4 (16.5s - 22.5s): Guizang Swiss 3D Exhibition Plate -->
+    <div id="scene4" class="scene">
+      <div class="shot-stage">
+        <div id="s4-frame" class="shot-frame dark">
+          <img src="./images/02_归藏风3D知识展片.png" alt="归藏风3D知识展片" />
+        </div>
+        <div id="s4-copy" class="shot-copy">
+          <div class="shot-tag mono" style="color:#38bdf8;">SHOWCASE 02 · GUIZANG 3D EXHIBITION PLATE</div>
+          <div class="shot-h serif" style="color:#f8fafc;">归藏风 3D 知识展片<br/>纸感画报 × 瑞士网格</div>
+          <div class="shot-p" style="color:#cbd5e1;">彻底告别廉价 AI 模板感。收藏的任意文章一键转化为支持鼠标 3D 倾斜的博物馆级展片、知识闯关小游戏与离线 HTML 驾驶舱。</div>
+          <div class="pill-list">
+            <div class="pill-item dark">🧊 Editorial 杂志风 / Swiss 瑞士网格双主题</div>
+            <div class="pill-item dark">🎮 收藏文章一键变身互动闯关小游戏</div>
+            <div class="pill-item dark">📄 Super Agent 驾驶舱 · 导出零隐私泄露 HTML</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 5 (22.5s - 28.0s): Closing Proof & Stamp -->
+    <div id="scene5" class="scene">
+      <div id="s5-seal" class="seal-hero serif" style="width:88px;height:88px;font-size:44px;margin-bottom:24px;">知</div>
+      <div id="s5-title" class="hero-title serif" style="font-size:86px;">知遇 ZhiYu</div>
+      <div id="s5-sub" class="hero-sub" style="margin-top:16px;">知乎黑客松 S3 · 01 社区 × 知识发现</div>
+      <div id="s5-metrics" class="s5-metrics">
+        <div class="s5-box">
+          <div class="s5-val mono">14 / 14</div>
+          <div class="s5-lbl">自动化行为与隐私断言全通过</div>
+        </div>
+        <div class="s5-box">
+          <div class="s5-val mono">5 + OAuth</div>
+          <div class="s5-lbl">官方 zhihu-cli 开放能力深度接入</div>
+        </div>
+        <div class="s5-box">
+          <div class="s5-val mono">0 ERRORS</div>
+          <div class="s5-lbl">端到端全栈生产构建真实可运行</div>
+        </div>
+      </div>
+      <div class="mono" style="font-size:19px;color:#78716c;">NEXT.JS 15 · NODE 24 SQLITE · THREE.JS · ZHIHU OPEN PLATFORM</div>
+    </div>
+
+    <div id="watermark" class="mono">Created by Huashu-Design</div>
+  </div>
+
+  <script>
+    const DURATION = 28.0;
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0));
+    const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+    const easeOutBack = x => {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    const el = id => document.getElementById(id);
+
+    function sceneAlpha(t, start, end, fade = 0.45) {
+      if (t < start || t > end) return 0;
+      const fin = prog(t, start, start + fade);
+      const fout = prog(t, end - fade, end);
+      return Math.min(easeOutCubic(fin), 1 - easeOutCubic(fout));
+    }
+
+    function renderAt(t) {
+      // Continuous subtle architectural grid drift
+      el('grid-bg').style.transform = `translate3d(${(-t * 14).toFixed(2)}px, ${(-t * 8).toFixed(2)}px, 0)`;
+
+      // Dark Swiss curtain smoothly fades in for Scene 4 (16.2s -> 22.8s)
+      const darkIn = easeOutCubic(prog(t, 16.0, 16.8));
+      const darkOut = easeOutCubic(prog(t, 22.1, 22.9));
+      const darkOp = clamp(darkIn - darkOut);
+      el('dark-curtain').style.opacity = darkOp.toFixed(3);
+      el('top-folio').style.color = darkOp > 0.5 ? '#94a3b8' : '#57534e';
+      el('top-folio').style.borderBottomColor = darkOp > 0.5 ? 'rgba(56,189,248,0.22)' : 'rgba(28,25,23,0.16)';
+
+      // SCENE 1 (0.0 - 4.7)
+      const a1 = sceneAlpha(t, 0.0, 4.7, 0.4);
+      const s1 = el('scene1');
+      s1.style.opacity = a1.toFixed(3);
+      if (a1 > 0) {
+        const pSeal = easeOutBack(prog(t, 0.15, 0.95));
+        el('s1-seal').style.transform = `scale(${lerp(0.65, 1, pSeal).toFixed(3)})`;
+        const pTitle = easeOutCubic(prog(t, 0.45, 1.35));
+        el('s1-title').style.transform = `translateY(${lerp(110, 0, pTitle).toFixed(1)}px)`;
+        const pKick = easeOutCubic(prog(t, 0.95, 1.75));
+        el('s1-kicker').style.opacity = pKick.toFixed(3);
+        el('s1-kicker').style.transform = `translateY(${lerp(24, 0, pKick).toFixed(1)}px)`;
+        const pSub = easeOutCubic(prog(t, 1.25, 2.05));
+        el('s1-sub').style.opacity = pSub.toFixed(3);
+        el('s1-sub').style.transform = `translateY(${lerp(24, 0, pSub).toFixed(1)}px)`;
+      }
+
+      // SCENE 2 (4.4 - 10.7)
+      const a2 = sceneAlpha(t, 4.4, 10.7, 0.45);
+      const s2 = el('scene2');
+      s2.style.opacity = a2.toFixed(3);
+      if (a2 > 0) {
+        const pH = easeOutCubic(prog(t, 4.5, 5.2));
+        el('s2-head').style.transform = `translateY(${lerp(36, 0, pH).toFixed(1)}px)`;
+        ['s2-c1', 's2-c2', 's2-c3'].forEach((cid, i) => {
+          const p = easeOutCubic(prog(t, 4.85 + i * 0.35, 5.65 + i * 0.35));
+          el(cid).style.opacity = p.toFixed(3);
+          el(cid).style.transform = `translateY(${lerp(56, 0, p).toFixed(1)}px)`;
+        });
+      }
+
+      // SCENE 3 (10.3 - 16.7): Fairytale Town 3D Push-In
+      const a3 = sceneAlpha(t, 10.3, 16.7, 0.45);
+      const s3 = el('scene3');
+      s3.style.opacity = a3.toFixed(3);
+      if (a3 > 0) {
+        const pIn = easeOutCubic(prog(t, 10.4, 11.4));
+        const pPan = prog(t, 10.4, 16.5);
+        const ry = lerp(12, 3, pIn) - pPan * 4;
+        const rx = lerp(5, 1.5, pIn);
+        const sc = lerp(0.92, 1.0, pIn) + pPan * 0.035;
+        el('s3-frame').style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        const pCopy = easeOutCubic(prog(t, 10.8, 11.8));
+        el('s3-copy').style.opacity = pCopy.toFixed(3);
+        el('s3-copy').style.transform = `translateX(${lerp(42, 0, pCopy).toFixed(1)}px)`;
+      }
+
+      // SCENE 4 (16.3 - 22.7): Guizang Swiss 3D Plate Showcase
+      const a4 = sceneAlpha(t, 16.3, 22.7, 0.45);
+      const s4 = el('scene4');
+      s4.style.opacity = a4.toFixed(3);
+      if (a4 > 0) {
+        const pIn = easeOutCubic(prog(t, 16.4, 17.4));
+        const pPan = prog(t, 16.4, 22.5);
+        const ry = lerp(-12, -3, pIn) + pPan * 4;
+        const rx = lerp(6, 1.5, pIn);
+        const sc = lerp(0.92, 1.0, pIn) + pPan * 0.035;
+        el('s4-frame').style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        const pCopy = easeOutCubic(prog(t, 16.8, 17.8));
+        el('s4-copy').style.opacity = pCopy.toFixed(3);
+        el('s4-copy').style.transform = `translateX(${lerp(42, 0, pCopy).toFixed(1)}px)`;
+      }
+
+      // SCENE 5 (22.4 - 28.0): Closing Stamp
+      const a5 = t >= 22.4 ? easeOutCubic(prog(t, 22.4, 23.0)) : 0;
+      const s5 = el('scene5');
+      s5.style.opacity = a5.toFixed(3);
+      if (a5 > 0) {
+        const pS = easeOutBack(prog(t, 22.5, 23.3));
+        el('s5-seal').style.transform = `scale(${lerp(0.7, 1, pS).toFixed(3)})`;
+        const pM = easeOutCubic(prog(t, 23.0, 23.9));
+        el('s5-metrics').style.opacity = pM.toFixed(3);
+        el('s5-metrics').style.transform = `translateY(${lerp(34, 0, pM).toFixed(1)}px)`;
+      }
+    }
+
+    // Deterministic seek hook for headless renderer (huashu-design contract)
+    window.__seek = function(t) {
+      renderAt(t);
+    };
+    window.__ready = true;
+
+    // Auto-play smoothly when opened directly in a browser
+    if (!window.__seekRender) {
+      let startTs = null;
+      function loop(ts) {
+        if (startTs === null) startTs = ts;
+        const elapsed = ((ts - startTs) / 1000) % DURATION;
+        renderAt(elapsed);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    } else {
+      renderAt(0);
+    }
+  </script>
+</body>
+</html>
