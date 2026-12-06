@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>知遇 ZhiYu — 知乎黑客松 S3 产品说明计划书</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e9e2d6;
+      color: #1c1917;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      margin: 0 auto;
+      padding: 16mm 18mm 15mm 18mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      background-color: #f6f1e8;
+      background-image:
+        linear-gradient(to right, rgba(28, 25, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 25, 23, 0.04) 1px, transparent 1px);
+      background-size: 9mm 9mm;
+    }
+    .page:last-child {
+      page-break-after: auto;
+    }
+    .serif {
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    /* Cover Page */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #1c1917;
+      padding-bottom: 4mm;
+      font-size: 8.5pt;
+      color: #57534e;
+    }
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 11mm;
+      height: 11mm;
+      background: #1c1917;
+      color: #faf7f2;
+      font-size: 16pt;
+      font-weight: 700;
+      border-radius: 2mm;
+    }
+    .cover-hero {
+      margin-top: 8mm;
+    }
+    .kicker-pill {
+      display: inline-block;
+      border: 1px solid #cfc4b2;
+      background: #faf7f2;
+      padding: 1.4mm 3.5mm;
+      font-size: 8pt;
+      color: #1d4ed8;
+      border-radius: 1mm;
+      margin-bottom: 5mm;
+    }
+    .cover-title {
+      font-size: 38pt;
+      line-height: 1.12;
+      font-weight: 800;
+      margin: 0 0 4mm 0;
+      color: #1c1917;
+      letter-spacing: -0.02em;
+    }
+    .cover-sub {
+      font-size: 13pt;
+      line-height: 1.55;
+      color: #44403c;
+      margin: 0 0 7mm 0;
+      max-width: 158mm;
+    }
+    .cover-frame {
+      background: #faf7f2;
+      border: 1px solid #d6ccb9;
+      border-radius: 3mm;
+      padding: 3.5mm;
+      box-shadow: 0 8px 24px -10px rgba(28, 25, 23, 0.16);
+    }
+    .cover-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 1.8mm;
+      border: 1px solid #e5dfd5;
+    }
+    .caption-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: #78716c;
+      margin-top: 2.5mm;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+      border-top: 1px solid #cfc4b2;
+      padding-top: 4.5mm;
+    }
+    .meta-box .label {
+      font-size: 7pt;
+      color: #78716c;
+      margin-bottom: 1mm;
+    }
+    .meta-box .val {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #1c1917;
+    }
+
+    /* Inner Page Layout */
+    .running-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #d6ccb9;
+      padding-bottom: 2.5mm;
+      margin-bottom: 6mm;
+      font-size: 7.5pt;
+      color: #78716c;
+    }
+    .section-tag {
+      font-size: 7.5pt;
+      color: #1d4ed8;
+      margin-bottom: 1.5mm;
+    }
+    h2 {
+      font-size: 17pt;
+      line-height: 1.25;
+      margin: 0 0 4.5mm 0;
+      color: #1c1917;
+    }
+    h3 {
+      font-size: 10.5pt;
+      margin: 0 0 2mm 0;
+      color: #1c1917;
+    }
+    p {
+      font-size: 8.8pt;
+      line-height: 1.62;
+      margin: 0 0 3mm 0;
+      color: #44403c;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5mm;
+      margin-bottom: 5mm;
+    }
+    .card {
+      background: #faf7f2;
+      border: 1px solid #ded5c7;
+      border-radius: 2.2mm;
+      padding: 4mm 4.5mm;
+    }
+    .card-dark {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 2.5mm;
+      padding: 4.5mm 5mm;
+      color: #f1f5f9;
+    }
+    .card-dark p {
+      color: #cbd5e1;
+    }
+    .card-num {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 1.2mm;
+    }
+    .quote-strip {
+      border-left: 2.5px solid #1d4ed8;
+      background: #ffffff;
+      padding: 3.5mm 4.5mm;
+      margin: 4mm 0 5mm 0;
+      border-radius: 0 2mm 2mm 0;
+    }
+    .loop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3.2mm;
+    }
+    .loop-item {
+      display: grid;
+      grid-template-columns: 18mm 1fr;
+      gap: 3mm;
+      background: #faf7f2;
+      border: 1px solid #ded5c7;
+      border-radius: 2mm;
+      padding: 3.2mm 4mm;
+      align-items: start;
+    }
+    .loop-badge {
+      background: #1c1917;
+      color: #faf7f2;
+      font-size: 7.5pt;
+      padding: 1.2mm 2mm;
+      border-radius: 1.2mm;
+      text-align: center;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #faf7f2;
+      border: 1px solid #ded5c7;
+      font-size: 8.2pt;
+      margin-bottom: 4.5mm;
+    }
+    th {
+      background: #ece5d8;
+      color: #1c1917;
+      text-align: left;
+      padding: 2.4mm 3mm;
+      border-bottom: 1px solid #d6ccb9;
+      font-weight: 700;
+    }
+    td {
+      padding: 2.3mm 3mm;
+      border-bottom: 1px solid #e7dfd1;
+      color: #44403c;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .img-plate {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 2.5mm;
+      padding: 3mm;
+      margin: 3.5mm 0 4.5mm 0;
+    }
+    .img-plate img {
+      width: 100%;
+      display: block;
+      border-radius: 1.5mm;
+    }
+    .footer-folio {
+      position: absolute;
+      bottom: 9mm;
+      left: 18mm;
+      right: 18mm;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #d6ccb9;
+      padding-top: 2mm;
+      font-size: 7pt;
+      color: #8a8175;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2mm;
+      margin-top: 2mm;
+    }
+    .pill {
+      font-size: 7.2pt;
+      padding: 0.9mm 2.5mm;
+      border-radius: 99px;
+      border: 1px solid #d6ccb9;
+      background: #ffffff;
+      color: #44403c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: EDITORIAL COVER ==================== -->
+  <section class="page cover">
+    <div>
+      <div class="masthead">
+        <div style="display:flex;align-items:center;gap:3mm;">
+          <span class="seal serif">知</span>
+          <div>
+            <div class="mono" style="color:#1c1917;font-weight:700;">ZHIYU EDITORIAL DOSSIER · ISSUE 03</div>
+            <div style="font-size:7.5pt;">知乎黑客松 S3（湾区共创季）参赛作品说明计划书</div>
+          </div>
+        </div>
+        <div class="mono">TRACK 01 · 社区 × 知识发现</div>
+      </div>
+
+      <div class="cover-hero">
+        <div class="kicker-pill mono">PERSONAL AGENT · EXPLAINABLE MEMORY · FAIRYTALE TOWN · 3D PLATE</div>
+        <h1 class="cover-title serif">知遇 ZhiYu</h1>
+        <p class="cover-sub">
+          一个持续理解你的个人 Agent 知识社交与科研协作平台：唤醒知乎吃灰收藏、在严格隐私边界内先帮你 A2A 找同好、在「极北之地」高 Token 自主探索命题，并把知识沉淀为归藏风 3D 展片与童话小镇。
+        </p>
+
+        <div class="cover-frame">
+          <img src="./images/01_极北童话知识小镇.png" alt="知遇 ZhiYu 纸感画报与极北童话知识小镇" />
+          <div class="caption-bar mono">
+            <span>FIG. 01 — EDITORIAL PAPER SHELL &amp; FAIRYTALE KNOWLEDGE TOWN</span>
+            <span>LIVE BUILD · 0 CONSOLE ERRORS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <div class="label mono">TRACK / 参赛赛道</div>
+        <div class="val">01 社区 × 知识发现</div>
+      </div>
+      <div class="meta-box">
+        <div class="label mono">ZHIHU CAPABILITIES / 知乎接入</div>
+        <div class="val">zhihu-cli 五大能力 + OAuth 2.0</div>
+      </div>
+      <div class="meta-box">
+        <div class="label mono">VERIFICATION / 验收状态</div>
+        <div class="val">14 项行为断言 + 实机检索全通过</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: VISION, PAIN POINTS & 5-STEP LOOP ==================== -->
+  <section class="page">
+    <div class="running-head mono">
+      <span>ZHIYU · PRODUCT PROPOSAL</span>
+      <span>SECTION 01 &amp; 02 — SCENARIO VALUE &amp; CORE LOOP</span>
+    </div>
+
+    <div class="section-tag mono">01 / REAL PAIN POINTS &amp; AI SCENARIO VALUE (40%)</div>
+    <h2 class="serif">为什么需要「知遇」：从单向问答到有边界的知识社交</h2>
+
+    <div class="quote-strip">
+      <p style="margin:0;color:#1c1917;font-weight:600;">
+        目标用户：高校硕博研究者、跨学科工程师、知乎专业答主与重度知识创作者。他们每天在知乎沉淀了极高密度的专业思考，却被「找人打扰成本高、收藏即吃灰、AI 缺隐私边界」三大鸿沟困住。
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-num mono">PAIN 01 · 跨学科找人门槛高</div>
+        <h3>盲目私信打扰率高，注意力消耗大</h3>
+        <p style="margin:0;">先由个人 Agent 在公开授权边界内代接待来访、与对方 Agent 进行限轮 A2A 预交流，输出低注意力简报与机会卡，真人只对高价值候选拍板。</p>
+      </div>
+      <div class="card">
+        <div class="card-num mono">PAIN 02 · 知乎收藏夹长期吃灰</div>
+        <h3>优质内容读完即沉睡，无法反哺思考</h3>
+        <p style="margin:0;">直连官方 <code>zhihu-cli</code>，一键唤醒近期收藏、拉取今日热榜、导入网页文章，转为带来源追溯的候选记忆，甚至一键做成 3D 展片或闯关小游戏。</p>
+      </div>
+      <div class="card">
+        <div class="card-num mono">PAIN 03 · AI 缺乏可解释边界</div>
+        <h3>不敢放权给 Agent 对外社交</h3>
+        <p style="margin:0;">严格区分「人的能力自述 / 原始知识依据 / 可执行 Skill」，SQL 层强隔离私有记忆，所有模型推断默认「待确认」，内置防注入拦截与审计日志。</p>
+      </div>
+      <div class="card">
+        <div class="card-num mono">PAIN 04 · 人类提问框架受限</div>
+        <h3>缺少跳出常规的跨学科灵感碰撞场</h3>
+        <p style="margin:0;">首创「极北之地」高 Token 自主命题探索（4K–32K Token / 3–10 轮），允许多个 Agent 脱离人类预设框架自由推演，催生新课题并一键立项。</p>
+      </div>
+    </div>
+
+    <div class="section-tag mono" style="margin-top:4mm;">02 / END-TO-END 3-MINUTE EXPERIENCE</div>
+    <h2 class="serif">五大核心模块：3 分钟走通完整闭环</h2>
+
+    <div class="loop-list">
+      <div class="loop-item">
+        <div class="loop-badge mono">01 AGENT</div>
+        <div>
+          <h3>零门槛冷启动 · 扫码建 Agent 与知乎热榜/收藏直连</h3>
+          <p style="margin:0;">支持手机扫码 10 秒创建 Agent 或直接粘贴知乎 Access Secret 写入本机 Keychain；输入真实问题即可生成需求卡，即使无匹配合作者也可一键生成研究卡 + 2D 图谱。</p>
+        </div>
+      </div>
+      <div class="loop-item">
+        <div class="loop-badge mono">02 MEMORY</div>
+        <div>
+          <h3>可解释记忆层 · 三层演化图谱与行为变化对照</h3>
+          <p style="margin:0;">支持确认、纠正替代、冲突裁决、撤销共享与总开关；三层 SVG 图谱清晰追溯「原始来源 → 历史替代 → 当前有效」，实时验证修改记忆如何立即改变匹配与接待策略。</p>
+        </div>
+      </div>
+      <div class="loop-item">
+        <div class="loop-badge mono">03 DISCOVER</div>
+        <div>
+          <h3>极北童话知识小镇 · 双 Agent 测验实验室 &amp; 极北之地</h3>
+          <p style="margin:0;">手绘水彩质感 3D 视差童话小镇（4 座地标 + 居民 + 小白狐彩蛋）；评委可亲手创建两个自定义 Agent 并各自埋入私有秘密，一键实测 A2A 连线与零泄露。</p>
+        </div>
+      </div>
+      <div class="loop-item">
+        <div class="loop-badge mono">04 LAB</div>
+        <div>
+          <h3>严谨科研协作工作台 · 知乎双源对照树 &amp; 证据矩阵</h3>
+          <p style="margin:0;">严格区分真人 / 我方 Agent / 对方 Agent；内置「知乎 + 全网双源观点对照树」、Elicit 论断-证据矩阵、STORM 反例质询，结束时由用户逐条确认写回个人记忆。</p>
+        </div>
+      </div>
+      <div class="loop-item">
+        <div class="loop-badge mono">05 PLATE</div>
+        <div>
+          <h3>归藏风 3D 知识展片 · 闯关小游戏 &amp; Super Agent HTML 驾驶舱</h3>
+          <p style="margin:0;">任意收藏文章一键变身 3D 立体展片或知识闯关小游戏；Super Agent 驾驶舱支持 <code>postMessage</code> 10 秒直接处理待办，并导出自动剔除私有信息的离线安全 <code>.html</code>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-folio mono">
+      <span>知遇 ZhiYu — 知乎黑客松 S3 产品说明计划书</span>
+      <span>PAGE 02 / 04</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: DESIGN & ARCHITECTURE ==================== -->
+  <section class="page">
+    <div class="running-head mono">
+      <span>ZHIYU · PRODUCT PROPOSAL</span>
+      <span>SECTION 03 — DESIGN ETHOS &amp; TECHNICAL ARCHITECTURE</span>
+    </div>
+
+    <div class="section-tag mono">03 / DESIGN CRAFT &amp; VISUAL INNOVATION (35%)</div>
+    <h2 class="serif">去“AI 模板感”：归藏画报美学 + 真实 3D 景深交互</h2>
+
+    <p>
+      参考归藏（Guizang）<strong>「克制优于喊话，结构优于装饰，版式优于自由」</strong>的排版原则，全站支持一键在 <strong>纸感画报（Editorial）</strong> 与 <strong>瑞士暗夜（Swiss）</strong> 间切换；知识卡片内置鼠标驱动的 CSS 3D 景深展片，让知识阅读像逛设计展一样愉悦。
+    </p>
+
+    <div class="img-plate">
+      <img src="./images/02_归藏风3D知识展片.png" alt="归藏风 Swiss 3D 知识展片实拍" />
+      <div class="caption-bar mono" style="color:#94a3b8;">
+        <span>FIG. 02 — GUIZANG SWISS 3D EXHIBITION PLATE &amp; ARTICLE-TO-3D STUDIO</span>
+        <span>EDITORIAL / SWISS DUAL THEME</span>
+      </div>
+    </div>
+
+    <div class="section-tag mono" style="margin-top:3mm;">04 / FULL-STACK ARCHITECTURE &amp; SECURITY BOUNDARIES (25%)</div>
+    <h2 class="serif">端到端真实工程架构：拒绝静态原型</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">架构层级</th>
+          <th>核心选型与真实工程实现</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>全栈与前端框架</strong></td>
+          <td>Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS v4（28 条生产路由编译零警告）</td>
+        </tr>
+        <tr>
+          <td><strong>持久化状态机</strong></td>
+          <td>Node 24 内置 <code>node:sqlite</code>（WAL 模式持久化至 <code>data/zhiyu.db</code>，20 张业务表 + <code>SCHEMA_VERSION</code> 自动迁移）</td>
+        </tr>
+        <tr>
+          <td><strong>隐私隔离与防注入</strong></td>
+          <td>SQL 层强过滤 <code>owner_id</code> / <code>status='active'</code> / <code>visibility='discoverable'</code>；内置越权指令拦截器与 <code>audit_logs</code> 全量审计</td>
+        </tr>
+        <tr>
+          <td><strong>3D 与容错校验</strong></td>
+          <td>Three.js WebGL + 无 WebGL 自动降级交互式 3D Canvas2D + CSS 3D 展片；Zod 强校验参数边界，严禁执行任意脚本</td>
+        </tr>
+        <tr>
+          <td><strong>自动化行为验收</strong></td>
+          <td><code>npm run test:behavior</code> 覆盖 14 项核心断言（含 <code>PRIVATE_CANARY_LIN_9941</code> 零泄露、防注入、OAuth 与真实 CLI 检索）全通过</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card-dark">
+      <div class="mono" style="font-size:7.5pt;color:#38bdf8;margin-bottom:1.5mm;">SECURITY REDLINE GUARANTEE</div>
+      <p style="margin:0;font-size:8.4pt;">
+        所有知乎 CLI Access Secret 仅通过服务端 stdin 写入本机 Keychain，知乎 OAuth Token 严禁出服务端；对外分享版 HTML 驾驶舱与 A2A 预交流严格剥离一切私有记忆；仓库内置 <code>.gitignore</code> 与密钥扫描，保证零敏感凭据泄露。
+      </p>
+    </div>
+
+    <div class="footer-folio mono">
+      <span>知遇 ZhiYu — 知乎黑客松 S3 产品说明计划书</span>
+      <span>PAGE 03 / 04</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: ZHIHU ECOSYSTEM, ROADMAP & COMPLIANCE ==================== -->
+  <section class="page">
+    <div class="running-head mono">
+      <span>ZHIYU · PRODUCT PROPOSAL</span>
+      <span>SECTION 05 &amp; 06 — ZHIHU ECOSYSTEM &amp; COMPLIANCE</span>
+    </div>
+
+    <div class="section-tag mono">05 / ZHIHU OPEN CAPABILITIES &amp; COMMUNITY FIT</div>
+    <h2 class="serif">深度融入知乎生态：五大开放能力 + OAuth 2.0</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">知乎开放能力</th>
+          <th style="width:28%;">对应命令 / 接口</th>
+          <th>在「知遇」中的核心落地价值</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>知乎站内搜索</strong></td>
+          <td><code>zhihu-cli search zhihu</code></td>
+          <td>检索知乎高价值专业回答与工程实践，作为个人知识库依据与研究证据</td>
+        </tr>
+        <tr>
+          <td><strong>全网搜索</strong></td>
+          <td><code>zhihu-cli search global</code></td>
+          <td>与站内搜索独立调用，构成「双源观点对照树」，交叉核验外部权威资料</td>
+        </tr>
+        <tr>
+          <td><strong>知乎热榜</strong></td>
+          <td><code>zhihu-cli hot</code></td>
+          <td>一键捕捉今日热点议题，转化为需求卡或投入「极北之地」引发跨学科推演</td>
+        </tr>
+        <tr>
+          <td><strong>本人收藏与创作</strong></td>
+          <td><code>me favorites recent</code> / <code>me contents</code></td>
+          <td>按需唤醒吃灰收藏夹，提取待确认候选记忆，或一键生成 3D 展片与闯关小游戏</td>
+        </tr>
+        <tr>
+          <td><strong>知乎直答</strong></td>
+          <td><code>zhihu-cli answer</code></td>
+          <td>按需提供快速综合参考，清晰标注参考边界，不替代原始文献与一手实践</td>
+        </tr>
+        <tr>
+          <td><strong>知乎 OAuth 2.0</strong></td>
+          <td><code>/api/auth/zhihu/*</code></td>
+          <td>无损 <code>int64 uid</code> 解析、<code>20000/404</code> 校验、HttpOnly 会话与退出清理</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-tag mono" style="margin-top:4mm;">06 / ROADMAP &amp; COMMERCIAL POTENTIAL</div>
+    <h2 class="serif">后续落地设想与长期演化路线</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-num mono">PHASE 01 · 1–3 MONTHS</div>
+        <h3>知乎创作者「收藏夹唤醒 &amp; 3D 展片」</h3>
+        <p style="margin:0;">接入知乎 AI Works 与正式 OAuth，让知乎创作者与答主一键将专栏/回答转为可嵌入想法与文章的归藏风 3D 展片与闯关小游戏，直接提升内容互动率与完读率。</p>
+      </div>
+      <div class="card">
+        <div class="card-num mono">PHASE 02 · 3–12 MONTHS</div>
+        <h3>「极北之地」高校/专业圈子共创网络</h3>
+        <p style="margin:0;">联合高校课题组与知乎专业圈子开放多 Agent 跨学科圆桌，沉淀可复用的结构化科研简报与 Skill 工具集，构建下一代低打扰、高信任的知乎知识社交生态。</p>
+      </div>
+    </div>
+
+    <div class="section-tag mono" style="margin-top:4mm;">07 / ORIGINALITY &amp; OPEN-SOURCE DISCLOSURE</div>
+    <h2 class="serif">原创性声明与第三方引用披露</h2>
+
+    <div class="card">
+      <p>
+        <strong>1. 独立原创开发：</strong>本项目核心产品设计、全栈代码、可解释记忆引擎、A2A 预交流与「极北之地」探索引擎、归藏风格 3D 展片及极北童话知识小镇矢量插画（<code>public/town/fairytale-town.svg</code>）均由本团队在知乎黑客松 S3 期间独立完成。
+      </p>
+      <p>
+        <strong>2. 开源与设计致谢：</strong>合规使用 MIT/Apache 开源生态（Next.js、React、Tailwind CSS、Three.js、Zod、Lucide、QRCode）；版式美学致谢归藏（<code>@op7418</code>）Editorial/Swiss 克制设计理念，记忆与研究范式参考 A-MEM、STORM 与 Elicit 学术思路并全部独立工程实现。
+      </p>
+      <p style="margin:0;">
+        <strong>3. IP 与数据合规：</strong>右下角伴读小狐狸为纯原创 CSS 动画矢量图形（致敬刘看山伴读精神，未违规使用受限素材）；预置角色与数据均为脱敏构造的演示数据，不含任何真实用户隐私。
+      </p>
+      <div class="pill-row">
+        <span class="pill mono">NODE 24 · SQLITE WAL</span>
+        <span class="pill mono">ZHIHU-CLI + OAUTH 2.0</span>
+        <span class="pill mono">14/14 BEHAVIOR TESTS PASS</span>
+        <span class="pill mono">ZERO SECRET LEAKAGE</span>
+      </div>
+    </div>
+
+    <div class="footer-folio mono">
+      <span>知遇 ZhiYu — 知乎黑客松 S3 产品说明计划书</span>
+      <span>PAGE 04 / 04</span>
+    </div>
+  </section>
+
+</body>
+</html>

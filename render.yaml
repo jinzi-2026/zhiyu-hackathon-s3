@@ -1,0 +1,37 @@
+# Render Blueprint — 知遇 ZhiYu / 知乎黑客松 S3
+# 用法：Render Dashboard → New → Blueprint → 选择本仓库，自动读取此文件。
+# 注意：本文件不挂载持久磁盘（免费实例不支持）。重启后数据库会重新播种演示数据。
+#       需要真实持久化时，在 Dashboard 升级到 Starter 并按 DEPLOY.md 第 2.3 节挂 Disk。
+
+services:
+  - type: web
+    name: zhiyu-hackathon-s3
+    runtime: node
+    plan: free
+    region: singapore          # 离中国大陆最近的区域，评委访问延迟最低
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # 以下留空即可用「演示模式」跑通完整闭环；填入后自动切到真实模式
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      # 知乎 OAuth（可选）。部署后把 REDIRECT_URI 改成 https://<你的域名>/api/auth/zhihu/callback
+      - key: ZHIHU_OAUTH_APP_ID
+        sync: false
+      - key: ZHIHU_OAUTH_APP_KEY
+        sync: false
+      - key: ZHIHU_OAUTH_REDIRECT_URI
+        sync: false
