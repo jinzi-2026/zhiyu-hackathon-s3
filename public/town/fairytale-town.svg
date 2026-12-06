@@ -1,0 +1,430 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <!-- Watercolor Paper Grain Filter -->
+    <filter id="paperGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.96  0 0 0 0 0.94  0 0 0 0 0.90  0 0 0 0.09 0" in="noise" result="coloredNoise"/>
+      <feBlend mode="multiply" in="SourceGraphic" in2="coloredNoise"/>
+    </filter>
+
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="auroraBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1e293b" flood-opacity="0.18"/>
+    </filter>
+
+    <!-- Sky & Atmosphere Gradients -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="32%" stop-color="#4a76a8"/>
+      <stop offset="68%" stop-color="#9cc6e6"/>
+      <stop offset="100%" stop-color="#f6e7d8"/>
+    </linearGradient>
+
+    <linearGradient id="aurora1" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#67e8f9" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#c4b5fd" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="mountainFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ab0d3"/>
+      <stop offset="100%" stop-color="#d5e5f2"/>
+    </linearGradient>
+
+    <linearGradient id="mountainNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e98be"/>
+      <stop offset="100%" stop-color="#c7dced"/>
+    </linearGradient>
+
+    <!-- Hilltop Meadow & Snow Ground -->
+    <radialGradient id="meadowGrad" cx="50%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#f7f5ee"/>
+      <stop offset="55%" stop-color="#e5efe5"/>
+      <stop offset="85%" stop-color="#c7decb"/>
+      <stop offset="100%" stop-color="#9cbda8"/>
+    </radialGradient>
+
+    <!-- Warm Window & Lantern Glow -->
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="warmWindow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <linearGradient id="crystalDome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.88"/>
+    </linearGradient>
+
+    <linearGradient id="terracottaRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c2593f"/>
+      <stop offset="100%" stop-color="#8c3725"/>
+    </linearGradient>
+
+    <linearGradient id="glassRoof" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d1fae5" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#6ee7b7" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <!-- Roof Shingle Pattern -->
+    <pattern id="shingles" width="16" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10 Q4 5 8 10 Q12 5 16 10" fill="none" stroke="#632216" stroke-opacity="0.28" stroke-width="1.2"/>
+    </pattern>
+
+    <!-- Cobblestone Texture Pattern -->
+    <pattern id="cobbles" width="24" height="18" patternUnits="userSpaceOnUse">
+      <ellipse cx="6" cy="5" rx="4.5" ry="3" fill="#d6d0c4" stroke="#b5ada0" stroke-width="0.7"/>
+      <ellipse cx="17" cy="6" rx="5" ry="3.2" fill="#e5dfd3" stroke="#b5ada0" stroke-width="0.7"/>
+      <ellipse cx="11" cy="14" rx="5.2" ry="3" fill="#dcd6ca" stroke="#b5ada0" stroke-width="0.7"/>
+      <ellipse cx="22" cy="14" rx="4" ry="2.8" fill="#cfc8bc" stroke="#b5ada0" stroke-width="0.7"/>
+    </pattern>
+
+    <!-- Reusable Pine Tree -->
+    <g id="pineTree">
+      <ellipse cx="0" cy="4" rx="14" ry="5" fill="#1e3a34" fill-opacity="0.18"/>
+      <rect x="-3" y="-6" width="6" height="10" rx="1.5" fill="#6b4423"/>
+      <path d="M0 -42 L-16 -14 L16 -14 Z" fill="#2d6a4f"/>
+      <path d="M0 -42 L0 -14 L16 -14 Z" fill="#245540"/>
+      <path d="M0 -56 L-13 -28 L13 -28 Z" fill="#3a7d5e"/>
+      <path d="M0 -56 L0 -28 L13 -28 Z" fill="#2f694e"/>
+      <path d="M0 -68 L-9 -44 L9 -44 Z" fill="#4c9170"/>
+      <!-- Soft snow caps -->
+      <path d="M0 -68 L-6 -53 Q0 -50 6 -53 Z" fill="#f8fafc" fill-opacity="0.92"/>
+      <path d="M-9 -35 Q-4 -31 0 -34 Q5 -31 9 -35 L6 -40 Q0 -37 -6 -40 Z" fill="#f8fafc" fill-opacity="0.75"/>
+    </g>
+
+    <!-- Reusable Street Lantern -->
+    <g id="streetLantern">
+      <circle cx="0" cy="-26" r="26" fill="url(#lanternGlow)"/>
+      <line x1="0" y1="0" x2="0" y2="-28" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-4 -28 L4 -28 L5 -20 L-5 -20 Z" fill="#fef08a" stroke="#334155" stroke-width="1.2"/>
+      <path d="M-6 -28 L0 -33 L6 -28 Z" fill="#1e293b"/>
+    </g>
+  </defs>
+
+  <g filter="url(#paperGrain)">
+    <!-- Sky -->
+    <rect width="1280" height="720" fill="url(#skyGrad)"/>
+
+    <!-- Aurora Borealis Ribbons -->
+    <path d="M80 95 Q320 20 560 85 T1180 65 L1220 135 Q920 175 610 120 T90 150 Z" fill="url(#aurora1)" filter="url(#auroraBlur)"/>
+    <path d="M220 55 Q490 120 790 45 T1240 90 L1240 130 Q840 90 520 145 T200 100 Z" fill="url(#aurora1)" opacity="0.65" filter="url(#auroraBlur)"/>
+
+    <!-- Subtle Stars -->
+    <g fill="#fffbeb" opacity="0.8">
+      <circle cx="130" cy="48" r="1.6"/><circle cx="245" cy="76" r="1.2"/><circle cx="380" cy="36" r="1.8"/>
+      <circle cx="515" cy="64" r="1.1"/><circle cx="745" cy="40" r="1.7"/><circle cx="890" cy="72" r="1.3"/>
+      <circle cx="1040" cy="42" r="1.9"/><circle cx="1165" cy="84" r="1.4"/><circle cx="620" cy="28" r="1.3"/>
+    </g>
+
+    <!-- Distant Nordic Snowy Mountains -->
+    <path d="M0 240 L120 145 L240 205 L390 115 L530 198 L680 125 L830 190 L995 108 L1145 182 L1280 135 L1280 310 L0 310 Z" fill="url(#mountainFar)"/>
+    <!-- Mountain snow highlights -->
+    <path d="M390 115 L435 152 L405 150 L390 165 L370 148 L352 152 Z" fill="#f8fafc" opacity="0.72"/>
+    <path d="M995 108 L1042 146 L1012 143 L996 158 L975 142 L955 147 Z" fill="#f8fafc" opacity="0.75"/>
+    <path d="M680 125 L716 155 L692 153 L678 164 L660 150 Z" fill="#f8fafc" opacity="0.68"/>
+
+    <!-- Midground Soft Misty Hills -->
+    <path d="M0 285 Q210 210 430 268 T880 250 T1280 272 L1280 420 L0 420 Z" fill="url(#mountainNear)" opacity="0.75"/>
+
+    <!-- Village Hilltop Terraced Island -->
+    <ellipse cx="640" cy="495" rx="685" ry="275" fill="#82a896"/>
+    <ellipse cx="640" cy="472" rx="665" ry="255" fill="url(#meadowGrad)" stroke="#e2ece6" stroke-width="3"/>
+
+    <!-- Soft Stone Garden Walls & Terraces -->
+    <path d="M90 420 Q280 355 470 365" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+    <path d="M810 365 Q1000 355 1190 420" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+
+    <!-- Winding Cobblestone Roads (Cross + Central Circular Plaza) -->
+    <g stroke="#b8b0a2" stroke-width="2.5">
+      <!-- Vertical winding path -->
+      <path d="M602 250 Q595 360 605 440 Q610 515 595 620 L685 620 Q672 515 675 440 Q685 360 678 250 Z" fill="url(#cobbles)"/>
+      <!-- Horizontal winding path -->
+      <path d="M250 402 Q430 390 640 395 Q850 390 1030 402 L1030 462 Q850 450 640 455 Q430 450 250 462 Z" fill="url(#cobbles)"/>
+      <!-- Central Plaza Circle -->
+      <ellipse cx="640" cy="428" rx="122" ry="64" fill="url(#cobbles)" stroke="#a89f91" stroke-width="3"/>
+      <ellipse cx="640" cy="428" rx="108" ry="54" fill="none" stroke="#f5f0e6" stroke-width="2" stroke-dasharray="6 5"/>
+    </g>
+
+    <!-- Central Storybook Stone Fountain -->
+    <g transform="translate(640, 424)" filter="url(#dropShadow)">
+      <ellipse cx="0" cy="8" rx="44" ry="20" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+      <ellipse cx="0" cy="5" rx="36" ry="15" fill="#7dd3fc"/>
+      <ellipse cx="0" cy="4" rx="28" ry="11" fill="#bae6fd" opacity="0.8"/>
+      <!-- Water ripples -->
+      <ellipse cx="0" cy="5" rx="18" ry="7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>
+      <!-- Center pedestal & water arcs -->
+      <path d="M-8 6 L-6 -14 L6 -14 L8 6 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <ellipse cx="0" cy="-14" rx="11" ry="4.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+      <path d="M0 -15 Q-14 -30 -20 -2" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 -15 Q14 -30 20 -2" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="0" cy="-21" r="3" fill="#ffffff" opacity="0.9"/>
+    </g>
+
+    <!-- Background Pine Forest Clusters -->
+    <use href="#pineTree" transform="translate(115, 315) scale(0.95)"/>
+    <use href="#pineTree" transform="translate(168, 295) scale(1.1)"/>
+    <use href="#pineTree" transform="translate(365, 275) scale(0.85)"/>
+    <use href="#pineTree" transform="translate(420, 260) scale(0.78)"/>
+    <use href="#pineTree" transform="translate(865, 262) scale(0.82)"/>
+    <use href="#pineTree" transform="translate(925, 278) scale(0.92)"/>
+    <use href="#pineTree" transform="translate(1115, 295) scale(1.08)"/>
+    <use href="#pineTree" transform="translate(1172, 322) scale(0.92)"/>
+    <use href="#pineTree" transform="translate(120, 565) scale(1.15)"/>
+    <use href="#pineTree" transform="translate(185, 610) scale(0.95)"/>
+    <use href="#pineTree" transform="translate(1095, 608) scale(0.96)"/>
+    <use href="#pineTree" transform="translate(1165, 562) scale(1.12)"/>
+
+    <!-- ================================================================== -->
+    <!-- LANDMARK 1 (TOP-CENTER): CRYSTAL-DOMED NORDIC OBSERVATORY HALL     -->
+    <!-- ================================================================== -->
+    <g transform="translate(640, 232)" filter="url(#dropShadow)">
+      <!-- Stone Terrace Platform -->
+      <ellipse cx="0" cy="30" rx="108" ry="34" fill="#d9e2ec" stroke="#9fb3c8" stroke-width="2"/>
+      <ellipse cx="0" cy="24" rx="96" ry="28" fill="#f0f4f8" stroke="#bcccdc" stroke-width="1.5"/>
+      <!-- Main Stone Hall Body -->
+      <rect x="-74" y="-34" width="148" height="56" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+      <!-- Side Wings -->
+      <rect x="-102" y="-14" width="32" height="36" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="70" y="-14" width="32" height="36" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <!-- Warm Glowing Arched Windows -->
+      <path d="M-54 16 L-54 -14 A10 10 0 0 1 -34 -14 L-34 16 Z" fill="url(#warmWindow)" stroke="#64748b" stroke-width="1.4"/>
+      <path d="M-12 20 L-12 -18 A12 12 0 0 1 12 -18 L12 20 Z" fill="url(#warmWindow)" stroke="#64748b" stroke-width="1.6"/>
+      <path d="M34 16 L34 -14 A10 10 0 0 1 54 -14 L54 16 Z" fill="url(#warmWindow)" stroke="#64748b" stroke-width="1.4"/>
+      <rect x="-92" y="-4" width="12" height="16" rx="5" fill="url(#warmWindow)" stroke="#64748b" stroke-width="1.2"/>
+      <rect x="80" y="-4" width="12" height="16" rx="5" fill="url(#warmWindow)" stroke="#64748b" stroke-width="1.2"/>
+      <!-- Columns -->
+      <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1">
+        <rect x="-66" y="-34" width="6" height="56"/><rect x="-24" y="-34" width="6" height="56"/>
+        <rect x="18" y="-34" width="6" height="56"/><rect x="60" y="-34" width="6" height="56"/>
+      </g>
+      <!-- Cornice -->
+      <rect x="-82" y="-40" width="164" height="8" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>
+      <!-- Faceted Crystal Observatory Dome -->
+      <path d="M-64 -40 C-64 -102 64 -102 64 -40 Z" fill="url(#crystalDome)" stroke="#0284c7" stroke-width="2"/>
+      <!-- Golden Brass Ribs on Dome -->
+      <path d="M-32 -40 C-26 -88 0 -92 0 -92 C0 -92 26 -88 32 -40" fill="none" stroke="#fde68a" stroke-width="1.8" opacity="0.85"/>
+      <path d="M0 -40 L0 -92" fill="none" stroke="#fde68a" stroke-width="1.8" opacity="0.85"/>
+      <path d="M-56 -58 Q0 -48 56 -58" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7"/>
+      <!-- Spire & Star Finial -->
+      <line x1="0" y1="-92" x2="0" y2="-114" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="0" cy="-116" r="5" fill="#fef08a" filter="url(#softGlow)"/>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- LANDMARK 2 (LEFT): HALF-TIMBERED STORYBOOK LIBRARY                 -->
+    <!-- ================================================================== -->
+    <g transform="translate(232, 405)" filter="url(#dropShadow)">
+      <!-- Stone Foundation -->
+      <ellipse cx="0" cy="46" rx="95" ry="28" fill="#d6d3d1" opacity="0.65"/>
+      <!-- Brick & Cream Timber Walls -->
+      <rect x="-74" y="-26" width="148" height="68" rx="4" fill="#fef3c7" stroke="#92400e" stroke-width="1.8"/>
+      <!-- Half-Timber Beams -->
+      <g stroke="#78350f" stroke-width="3">
+        <line x1="-74" y1="6" x2="74" y2="6"/>
+        <line x1="-36" y1="-26" x2="-36" y2="42"/>
+        <line x1="36" y1="-26" x2="36" y2="42"/>
+        <line x1="-74" y1="-26" x2="-36" y2="6"/>
+        <line x1="74" y1="-26" x2="36" y2="6"/>
+      </g>
+      <!-- Arched Glowing Library Windows with Tiny Book Rows -->
+      <g>
+        <path d="M-64 36 L-64 14 A11 11 0 0 1 -42 14 L-42 36 Z" fill="url(#warmWindow)" stroke="#78350f" stroke-width="1.6"/>
+        <!-- Books inside left window -->
+        <rect x="-60" y="25" width="3" height="9" fill="#b91c1c"/><rect x="-56" y="23" width="3" height="11" fill="#1d4ed8"/>
+        <rect x="-52" y="26" width="3" height="8" fill="#047857"/><rect x="-48" y="24" width="3" height="10" fill="#7c2d12"/>
+
+        <path d="M42 36 L42 14 A11 11 0 0 1 64 14 L64 36 Z" fill="url(#warmWindow)" stroke="#78350f" stroke-width="1.6"/>
+        <!-- Books inside right window -->
+        <rect x="46" y="24" width="3" height="10" fill="#1d4ed8"/><rect x="50" y="26" width="3" height="8" fill="#b45309"/>
+        <rect x="54" y="23" width="3" height="11" fill="#6d28d9"/><rect x="58" y="25" width="3" height="9" fill="#0f766e"/>
+
+        <!-- Wooden Arched Door -->
+        <path d="M-15 42 L-15 12 A15 15 0 0 1 15 12 L15 42 Z" fill="#9a3412" stroke="#451a03" stroke-width="1.8"/>
+        <circle cx="8" cy="28" r="2.2" fill="#fde047"/>
+      </g>
+      <!-- Chimney with Curling Smoke -->
+      <rect x="38" y="-88" width="18" height="44" fill="#9a3412" stroke="#451a03" stroke-width="1.5"/>
+      <g fill="#ffffff" opacity="0.65">
+        <circle cx="48" cy="-98" r="6"/><circle cx="55" cy="-110" r="8"/><circle cx="64" cy="-124" r="10"/>
+      </g>
+      <!-- Steep Terracotta Shingled Roof -->
+      <path d="M-92 -22 L0 -96 L92 -22 Z" fill="url(#terracottaRoof)" stroke="#5c1f14" stroke-width="2"/>
+      <path d="M-92 -22 L0 -96 L92 -22 Z" fill="url(#shingles)"/>
+      <!-- Soft Snow Drifts on Roof Eaves -->
+      <path d="M-92 -22 Q-45 -32 0 -96 Q45 -32 92 -22 L82 -16 Q45 -24 0 -82 Q-45 -24 -82 -16 Z" fill="#f8fafc" opacity="0.72"/>
+      <!-- Dormer Round Window -->
+      <circle cx="0" cy="-46" r="12" fill="url(#warmWindow)" stroke="#78350f" stroke-width="2.4"/>
+      <line x1="-12" y1="-46" x2="12" y2="-46" stroke="#78350f" stroke-width="1.5"/>
+      <line x1="0" y1="-58" x2="0" y2="-34" stroke="#78350f" stroke-width="1.5"/>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- LANDMARK 3 (RIGHT): GLASS CONSERVATORY RESEARCH LAB                -->
+    <!-- ================================================================== -->
+    <g transform="translate(1046, 404)" filter="url(#dropShadow)">
+      <ellipse cx="0" cy="46" rx="96" ry="28" fill="#cbd5e1" opacity="0.6"/>
+      <!-- Stone Base Wall -->
+      <rect x="-78" y="18" width="156" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+      <!-- Glowing Amber Interior -->
+      <rect x="-74" y="-32" width="148" height="52" fill="url(#warmWindow)" opacity="0.82"/>
+      <!-- Botanical & Lab Silhouettes Inside -->
+      <path d="M-54 18 Q-58 -6 -44 -14 Q-38 2 -42 18 Z" fill="#047857" opacity="0.7"/>
+      <path d="M46 18 Q54 -8 38 -16 Q32 0 36 18 Z" fill="#065f46" opacity="0.7"/>
+      <circle cx="0" cy="-6" r="10" fill="none" stroke="#92400e" stroke-width="2" opacity="0.65"/>
+      <line x1="0" y1="4" x2="0" y2="18" stroke="#92400e" stroke-width="2" opacity="0.65"/>
+      <!-- Glass Conservatory Mullions & Arched Ironwork -->
+      <g fill="none" stroke="#1e293b" stroke-width="2">
+        <rect x="-74" y="-32" width="148" height="52"/>
+        <line x1="-44" y1="-32" x2="-44" y2="20"/><line x1="-15" y1="-32" x2="-15" y2="20"/>
+        <line x1="15" y1="-32" x2="15" y2="20"/><line x1="44" y1="-32" x2="44" y2="20"/>
+        <path d="M-74 -12 A15 15 0 0 1 -44 -12 A15 15 0 0 1 -15 -12 A15 15 0 0 1 15 -12 A15 15 0 0 1 44 -12 A15 15 0 0 1 74 -12"/>
+      </g>
+      <!-- Curved Emerald-Tinted Glass Roof & Cupola -->
+      <path d="M-82 -32 Q-68 -74 0 -80 Q68 -74 82 -32 Z" fill="url(#glassRoof)" stroke="#0f766e" stroke-width="2"/>
+      <path d="M-40 -32 Q-30 -68 0 -80 Q30 -68 40 -32" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.7"/>
+      <!-- Top Lantern Cupola -->
+      <rect x="-18" y="-96" width="36" height="18" rx="2" fill="#fef08a" stroke="#0f766e" stroke-width="1.6"/>
+      <path d="M-24 -96 L0 -114 L24 -96 Z" fill="#0d9488" stroke="#115e59" stroke-width="1.6"/>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- LANDMARK 4 (BOTTOM-CENTER): COZY LANTERN A2A CAFE                  -->
+    <!-- ================================================================== -->
+    <g transform="translate(640, 584)" filter="url(#dropShadow)">
+      <!-- Patio Stone Floor -->
+      <ellipse cx="0" cy="40" rx="118" ry="30" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.8"/>
+      <!-- Timber Cottage Body -->
+      <rect x="-78" y="-22" width="156" height="54" rx="4" fill="#fff7ed" stroke="#9a3412" stroke-width="1.8"/>
+      <!-- Warm Glowing Cafe Windows -->
+      <rect x="-64" y="-8" width="38" height="24" rx="3" fill="url(#warmWindow)" stroke="#7c2d12" stroke-width="1.5"/>
+      <rect x="26" y="-8" width="38" height="24" rx="3" fill="url(#warmWindow)" stroke="#7c2d12" stroke-width="1.5"/>
+      <!-- Center Cafe Door -->
+      <rect x="-14" y="-6" width="28" height="38" rx="3" fill="#7c2d12" stroke="#431407" stroke-width="1.5"/>
+      <rect x="-9" y="-1" width="18" height="14" rx="2" fill="#fef08a"/>
+      <!-- Striped Red-and-Cream Cafe Awning -->
+      <path d="M-84 -12 L84 -12 L90 2 L-90 2 Z" fill="#be123c" stroke="#881337" stroke-width="1.5"/>
+      <g fill="#fff1f2">
+        <polygon points="-70,-12 -52,-12 -55,2 -73,2"/>
+        <polygon points="-34,-12 -16,-12 -18,2 -36,2"/>
+        <polygon points="2,-12 20,-12 21,2 3,2"/>
+        <polygon points="38,-12 56,-12 58,2 40,2"/>
+      </g>
+      <!-- Cozy Pitched Roof -->
+      <path d="M-90 -20 L0 -66 L90 -20 Z" fill="#9f1239" stroke="#4c0519" stroke-width="2"/>
+      <path d="M-90 -20 L0 -66 L90 -20 Z" fill="url(#shingles)"/>
+      <!-- Outdoor Bistro Tables & Warm String Lights -->
+      <g transform="translate(-88, 28)">
+        <ellipse cx="0" cy="0" rx="14" ry="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>
+        <line x1="0" y1="6" x2="0" y2="18" stroke="#78350f" stroke-width="2"/>
+        <rect x="-4" y="-5" width="5" height="5" rx="1" fill="#ffffff"/>
+      </g>
+      <g transform="translate(88, 28)">
+        <ellipse cx="0" cy="0" rx="14" ry="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>
+        <line x1="0" y1="6" x2="0" y2="18" stroke="#78350f" stroke-width="2"/>
+        <rect x="-1" y="-5" width="5" height="5" rx="1" fill="#ffffff"/>
+      </g>
+      <!-- String Lights Arc -->
+      <path d="M-104 8 Q-45 20 0 10 Q45 20 104 8" fill="none" stroke="#44403c" stroke-width="1.2"/>
+      <g fill="#fef08a" filter="url(#softGlow)">
+        <circle cx="-80" cy="14" r="3"/><circle cx="-46" cy="16" r="3"/><circle cx="-16" cy="12" r="3"/>
+        <circle cx="16" cy="12" r="3"/><circle cx="46" cy="16" r="3"/><circle cx="80" cy="14" r="3"/>
+      </g>
+    </g>
+
+    <!-- Warm Wrought-Iron Street Lanterns -->
+    <use href="#streetLantern" transform="translate(515, 360)"/>
+    <use href="#streetLantern" transform="translate(765, 360)"/>
+    <use href="#streetLantern" transform="translate(490, 500)"/>
+    <use href="#streetLantern" transform="translate(790, 500)"/>
+    <use href="#streetLantern" transform="translate(365, 455)"/>
+    <use href="#streetLantern" transform="translate(915, 455)"/>
+
+    <!-- ================================================================== -->
+    <!-- CHARMING STORYBOOK VILLAGERS & LITTLE ARCTIC FOX                   -->
+    <!-- ================================================================== -->
+    <!-- Villager 1: Reading scholar in teal cloak near Library -->
+    <g transform="translate(342, 438)">
+      <ellipse cx="0" cy="4" rx="8" ry="3" fill="#1e293b" opacity="0.22"/>
+      <path d="M-7 2 L-4 -14 L4 -14 L7 2 Z" fill="#0f766e"/>
+      <circle cx="0" cy="-19" r="5.5" fill="#fde68a"/>
+      <path d="M-6 -21 Q0 -28 6 -21 Z" fill="#134e4a"/>
+      <!-- Tiny open book -->
+      <rect x="4" y="-12" width="7" height="5" rx="1" fill="#ffffff" stroke="#92400e" stroke-width="0.8"/>
+    </g>
+
+    <!-- Villager 2: Red-scarf traveler strolling near Observatory path -->
+    <g transform="translate(565, 326)">
+      <ellipse cx="0" cy="4" rx="7.5" ry="3" fill="#1e293b" opacity="0.22"/>
+      <path d="M-6 2 L-3.5 -14 L3.5 -14 L6 2 Z" fill="#1d4ed8"/>
+      <rect x="-5" y="-15" width="10" height="3.5" rx="1.5" fill="#ef4444"/>
+      <circle cx="0" cy="-19" r="5" fill="#fed7aa"/>
+      <path d="M-5 -21 Q0 -27 5 -21 Z" fill="#ef4444"/>
+    </g>
+
+    <!-- Villager 3: Lantern keeper in amber coat near Conservatory -->
+    <g transform="translate(902, 434)">
+      <ellipse cx="0" cy="4" rx="8" ry="3" fill="#1e293b" opacity="0.22"/>
+      <path d="M-7 2 L-4 -14 L4 -14 L7 2 Z" fill="#d97706"/>
+      <circle cx="0" cy="-19" r="5.2" fill="#fde68a"/>
+      <path d="M-6 -21 Q0 -26 6 -21 Z" fill="#78350f"/>
+      <circle cx="-8" cy="-8" r="3" fill="#fef08a" filter="url(#softGlow)"/>
+    </g>
+
+    <!-- Villager 4 & 5: Two friends chatting near Cafe patio -->
+    <g transform="translate(515, 575)">
+      <ellipse cx="0" cy="4" rx="7.5" ry="3" fill="#1e293b" opacity="0.2"/>
+      <path d="M-6 2 L-3.5 -13 L3.5 -13 L6 2 Z" fill="#7c3aed"/>
+      <circle cx="0" cy="-18" r="5" fill="#fed7aa"/>
+    </g>
+    <g transform="translate(534, 579)">
+      <ellipse cx="0" cy="4" rx="7.5" ry="3" fill="#1e293b" opacity="0.2"/>
+      <path d="M-6 2 L-3.5 -13 L3.5 -13 L6 2 Z" fill="#e11d48"/>
+      <circle cx="0" cy="-18" r="5" fill="#fde68a"/>
+    </g>
+
+    <!-- Little White Arctic Fox (Liu Kanshan Easter Egg!) near Fountain -->
+    <g transform="translate(708, 456)">
+      <ellipse cx="0" cy="5" rx="10" ry="3.5" fill="#1e293b" opacity="0.18"/>
+      <!-- Fluffy white tail -->
+      <path d="M6 -2 Q16 -8 14 -14 Q8 -12 5 -5 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+      <!-- Body -->
+      <ellipse cx="0" cy="-3" rx="8" ry="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+      <!-- Head & pointy ears -->
+      <circle cx="-7" cy="-8" r="4.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+      <polygon points="-10,-11 -11,-17 -6,-12" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+      <polygon points="-5,-11 -3,-17 -2,-11" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+      <!-- Blue scarf -->
+      <path d="M-9 -4 Q-5 -2 -2 -4" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Tiny nose -->
+      <circle cx="-11" cy="-8" r="1.1" fill="#0f172a"/>
+    </g>
+
+    <!-- Soft Floating Snowflakes / Light Motes -->
+    <g fill="#ffffff" opacity="0.72">
+      <circle cx="195" cy="175" r="2.2"/><circle cx="310" cy="220" r="1.6"/><circle cx="485" cy="165" r="2"/>
+      <circle cx="775" cy="195" r="2.4"/><circle cx="960" cy="160" r="1.8"/><circle cx="1105" cy="215" r="2.2"/>
+      <circle cx="285" cy="525" r="1.8"/><circle cx="845" cy="545" r="2"/><circle cx="430" cy="340" r="1.6"/>
+      <circle cx="810" cy="335" r="1.7"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# local env & secrets (NEVER commit secrets!)
+.env
+.env.local
+.env.*.local
+
+# local sqlite database files
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+
+# logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# typescript incremental build cache
+*.tsbuildinfo

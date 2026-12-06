@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f3ede3;
+  --bg-paper: #faf7f2;
+  --bg-card: #ffffff;
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --ink-muted: #8a8175;
+  --hairline: #e2dacd;
+  --hairline-strong: #cfc4b2;
+  --accent-cobalt: #1d4ed8;
+  --accent-terracotta: #b45309;
+  --grid-line: rgba(28, 25, 23, 0.042);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, "Times New Roman", serif;
+}
+
+.editorial-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Global Guizang Editorial Harmonization ("克制优于喊话，结构优于装饰")
+   Replaces generic cold slate-200 / AI-gradient SaaS surfaces with warm
+   gallery paper, hairline borders, and disciplined ink contrast across tabs.
+   ========================================================================== */
+.editorial-main {
+  color: var(--ink-primary);
+}
+
+.editorial-main .border-slate-200,
+.editorial-main .border-slate-200\/80,
+.editorial-main .border-indigo-200,
+.editorial-main .border-indigo-200\/80,
+.editorial-main .border-blue-200 {
+  border-color: var(--hairline) !important;
+}
+
+.editorial-main .bg-slate-50,
+.editorial-main .bg-slate-50\/80 {
+  background-color: #f6f1e9 !important;
+}
+
+/* Strip generic AI rainbow gradients into crisp warm-paper editorial folios */
+.editorial-main .bg-gradient-to-r.from-sky-50\/80,
+.editorial-main .bg-gradient-to-r.from-blue-50,
+.editorial-main .bg-gradient-to-r.from-indigo-50,
+.editorial-main .bg-gradient-to-br.from-blue-50 {
+  background-image: none !important;
+  background-color: var(--bg-paper) !important;
+  border-color: var(--hairline-strong) !important;
+}
+
+/* Crisp editorial inputs */
+.editorial-main input[type="text"],
+.editorial-main input[type="password"],
+.editorial-main input[type="number"],
+.editorial-main textarea,
+.editorial-main select {
+  border-color: var(--hairline-strong);
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editorial-main input:focus,
+.editorial-main textarea:focus,
+.editorial-main select:focus {
+  outline: none;
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 2px rgba(28, 25, 23, 0.08);
+}
+
+/* Swiss Midnight Blueprint Theme (optional global toggle) */
+html[data-theme="swiss"] {
+  --bg-canvas: #070b14;
+  --bg-paper: #0d1424;
+  --bg-card: #111a2e;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --hairline: #1e293b;
+  --hairline-strong: #334155;
+  --grid-line: rgba(56, 189, 248, 0.065);
+}
+
+html[data-theme="swiss"] .editorial-main .bg-white,
+html[data-theme="swiss"] .editorial-main .bg-\[\#faf7f2\] {
+  background-color: #0e1628 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="swiss"] .editorial-main .bg-slate-50,
+html[data-theme="swiss"] .editorial-main .bg-\[\#f4efe6\] {
+  background-color: #0a101f !important;
+}
+
+html[data-theme="swiss"] .editorial-main .text-slate-900,
+html[data-theme="swiss"] .editorial-main .text-stone-900 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="swiss"] .editorial-main .text-slate-700,
+html[data-theme="swiss"] .editorial-main .text-slate-600,
+html[data-theme="swiss"] .editorial-main .text-stone-700,
+html[data-theme="swiss"] .editorial-main .text-stone-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="swiss"] .editorial-main .text-slate-500,
+html[data-theme="swiss"] .editorial-main .text-stone-500 {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="swiss"] .editorial-main input[type="text"],
+html[data-theme="swiss"] .editorial-main input[type="password"],
+html[data-theme="swiss"] .editorial-main input[type="number"],
+html[data-theme="swiss"] .editorial-main textarea,
+html[data-theme="swiss"] .editorial-main select {
+  background-color: #091020 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* Liu Kanshan 60fps CSS Animations */
+@keyframes kanshan-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes kanshan-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.12); }
+}
+
+@keyframes kanshan-tail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes kanshan-ear {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  88% { transform: rotate(-8deg); }
+  94% { transform: rotate(4deg); }
+}
+
+.animate-kanshan-float {
+  animation: kanshan-float 3.2s ease-in-out infinite;
+}
+
+.animate-kanshan-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kanshan-blink 4.2s ease-in-out infinite;
+}
+
+.animate-kanshan-tail {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: kanshan-tail 2.4s ease-in-out infinite;
+}
+
+.animate-kanshan-ear {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: kanshan-ear 5s ease-in-out infinite;
+}
