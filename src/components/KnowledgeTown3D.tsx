@@ -66,12 +66,16 @@ const LANDMARKS: LandmarkPin[] = [
 
 // Spacious cobblestone plaza & garden path waypoints — guaranteed zero overlap with landmarks or each other!
 const AGENT_WAYPOINTS: Array<{ left: number; top: number }> = [
-  { left: 34, top: 34 },
-  { left: 66, top: 34 },
-  { left: 32, top: 61 },
-  { left: 68, top: 61 },
-  { left: 42, top: 49 },
-  { left: 58, top: 49 },
+  { left: 34, top: 32 },
+  { left: 66, top: 32 },
+  { left: 31, top: 60 },
+  { left: 69, top: 60 },
+  { left: 40, top: 47 },
+  { left: 60, top: 47 },
+  { left: 26, top: 24 },
+  { left: 74, top: 24 },
+  { left: 22, top: 74 },
+  { left: 78, top: 74 },
 ];
 
 /**
@@ -87,7 +91,7 @@ export default function KnowledgeTown3D({
   onSelectBuilding,
 }: Props) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const visibleAgents = agents.slice(0, 6);
+  const visibleAgents = agents.slice(0, 10);
   const [selected, setSelected] = useState<TownAgentNode | null>(visibleAgents[0] || null);
   const [tilt, setTilt] = useState({ rx: 3, ry: -2 });
   const [tiltEnabled, setTiltEnabled] = useState(true);

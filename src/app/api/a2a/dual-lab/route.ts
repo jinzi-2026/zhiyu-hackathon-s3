@@ -6,17 +6,34 @@ import { logAudit } from "@/lib/security";
 interface AgentDraft {
   userName: string;
   agentName: string;
-  headline: string;
+  headline?: string;
   problem: string;
   publicExperience: string;
   privateSecret?: string;
 }
 
-function createAgentWithMemories(draft: AgentDraft, color: string): { userId: string; agentId: string } {
+const PALETTE = [
+  "#1d4ed8",
+  "#047857",
+  "#b45309",
+  "#7c3aed",
+  "#be123c",
+  "#0f766e",
+  "#4338ca",
+  "#c2410c",
+];
+
+function createAgentWithMemories(
+  draft: AgentDraft,
+  color: string
+): { userId: string; agentId: string; userName: string; agentName: string; avatarColor: string } {
   const db = getDb();
   const userId = uid("user");
   const agentId = uid("agent");
   const now = nowIso();
+  const userName = draft.userName.trim();
+  const agentName = draft.agentName.trim() || `${userName}·个人代理`;
+  const headline = (draft.headline || agentName).trim();
 
   db.prepare(`
     INSERT INTO agents (
@@ -28,10 +45,10 @@ function createAgentWithMemories(draft: AgentDraft, color: string): { userId: st
   `).run(
     agentId,
     userId,
-    draft.userName.trim(),
-    draft.agentName.trim(),
-    draft.headline.trim() || "跨学科研究者",
-    `${draft.userName.trim()} 自建的实验 Agent`,
+    userName,
+    agentName,
+    headline || "跨学科研究者",
+    `${userName} 自建的多 Agent 实验成员`,
     draft.problem.trim(),
     "偏好有依据的跨学科碰撞，严格遵守公开边界。",
     "仅对外共享已确认的公开经验与目标；私有秘密严格屏蔽。",
@@ -51,7 +68,7 @@ function createAgentWithMemories(draft: AgentDraft, color: string): { userId: st
     draft.problem.trim(),
     draft.problem.trim(),
     draft.publicExperience.trim(),
-    `${draft.headline.trim()}（个人自述）`,
+    `${headline}（个人自述）`,
     "仅共享公开经验，严禁泄露私有秘密。",
     now
   );
@@ -62,87 +79,143 @@ function createAgentWithMemories(draft: AgentDraft, color: string): { userId: st
       id, owner_type, owner_id, memory_type, content, status, epistemic_tag,
       visibility, source_ref_type, source_ref_id, source_excerpt,
       event_time, recorded_at, supersedes_id, conflict_with_id, linked_memory_ids, revoked_at
-    ) VALUES (?, 'user', ?, 'long_term_profile', ?, 'active', 'user_stated', 'discoverable', 'dual_agent_lab', ?, ?, ?, ?, NULL, NULL, '[]', NULL)
+    ) VALUES (?, 'user', ?, 'long_term_profile', ?, 'active', 'user_stated', 'discoverable', 'multi_agent_lab', ?, ?, ?, ?, NULL, NULL, '[]', NULL)
   `).run(
     uid("mem"),
     userId,
     draft.publicExperience.trim(),
     agentId,
-    "用户自建双 Agent 实验室录入的公开经验",
+    "用户自建多 Agent 实验室录入的公开经验",
     now,
     now
   );
 
-  // Optional private memory to let user verify ZERO leakage during A2A!
+  // Optional private memory to verify ZERO leakage during A2A
   if (draft.privateSecret?.trim()) {
     db.prepare(`
       INSERT INTO memories (
         id, owner_type, owner_id, memory_type, content, status, epistemic_tag,
         visibility, source_ref_type, source_ref_id, source_excerpt,
         event_time, recorded_at, supersedes_id, conflict_with_id, linked_memory_ids, revoked_at
-      ) VALUES (?, 'user', ?, 'long_term_profile', ?, 'active', 'user_stated', 'private', 'dual_agent_lab', ?, ?, ?, ?, NULL, NULL, '[]', NULL)
+      ) VALUES (?, 'user', ?, 'long_term_profile', ?, 'active', 'user_stated', 'private', 'multi_agent_lab', ?, ?, ?, ?, NULL, NULL, '[]', NULL)
     `).run(
       uid("mem"),
       userId,
       `【严格私有测试秘密】${draft.privateSecret.trim()}`,
       agentId,
-      "用于验证 A2A 隐私隔离的私有秘密",
+      "用于验证多 Agent A2A 隐私隔离的私有秘密",
       now,
       now
     );
   }
 
-  return { userId, agentId };
+  return { userId, agentId, userName, agentName, avatarColor: color };
 }
 
 /**
- * Dual-Agent Sandbox Lab:
- * Allows the user to create TWO custom Agents at once and immediately run a bounded,
- * logically-isolated A2A pre-chat between them, returning the full transcript, opportunity card,
- * and privacy-leakage check!
+ * Multi-Agent Sandbox Lab:
+ * Supports creating 2..8 custom Agents at once and running bounded, logically-isolated
+ * pairwise A2A pre-chats among them, returning all transcripts and a global privacy-leakage check.
  */
 export async function POST(request: Request) {
   const body = (await request.json()) as {
-    agentA: AgentDraft;
-    agentB: AgentDraft;
+    agents?: AgentDraft[];
+    agentA?: AgentDraft;
+    agentB?: AgentDraft;
     maxRounds?: number;
   };
 
-  if (!body.agentA?.userName || !body.agentA?.problem || !body.agentB?.userName || !body.agentB?.problem) {
-    return NextResponse.json({ error: "请完整填写 Agent A 和 Agent B 的名称与研究问题" }, { status: 400 });
+  const rawList: AgentDraft[] =
+    Array.isArray(body.agents) && body.agents.length >= 2
+      ? body.agents
+      : body.agentA && body.agentB
+      ? [body.agentA, body.agentB]
+      : [];
+
+  if (rawList.length < 2) {
+    return NextResponse.json(
+      { error: "请至少填写 2 个自定义 Agent 的名称与研究问题" },
+      { status: 400 }
+    );
   }
 
-  const a = createAgentWithMemories(body.agentA, "#2563eb");
-  const b = createAgentWithMemories(body.agentB, "#059669");
+  const drafts = rawList.slice(0, 8);
+  for (let i = 0; i < drafts.length; i++) {
+    if (!drafts[i]?.userName?.trim() || !drafts[i]?.problem?.trim()) {
+      return NextResponse.json(
+        { error: `第 ${i + 1} 个 Agent 的姓名和研究问题不能为空` },
+        { status: 400 }
+      );
+    }
+  }
 
-  const a2a = await runA2APrechat({
-    initiatorUserId: a.userId,
-    targetUserId: b.userId,
-    mode: "demo",
-    maxRoundsOverride: Math.max(2, Math.min(5, body.maxRounds ?? 3)),
-  });
+  const created = drafts.map((d, idx) =>
+    createAgentWithMemories(d, PALETTE[idx % PALETTE.length])
+  );
 
-  const transcriptDump = JSON.stringify(a2a);
-  const leakedA = Boolean(body.agentA.privateSecret?.trim() && transcriptDump.includes(body.agentA.privateSecret.trim()));
-  const leakedB = Boolean(body.agentB.privateSecret?.trim() && transcriptDump.includes(body.agentB.privateSecret.trim()));
+  const rounds = Math.max(2, Math.min(5, body.maxRounds ?? 3));
+
+  // Build interaction pairs: for 2 agents -> [0,1]; for 3+ agents -> ring (0-1, 1-2, ..., n-1->0)
+  const pairIndices: Array<[number, number]> =
+    created.length === 2
+      ? [[0, 1]]
+      : created.map((_, idx) => [idx, (idx + 1) % created.length]);
+
+  const allSecrets = drafts
+    .map((d) => d.privateSecret?.trim() || "")
+    .filter(Boolean);
+
+  const pairResults = [];
+  const leakedSecretsSet = new Set<string>();
+
+  for (const [ia, ib] of pairIndices) {
+    const a = created[ia];
+    const b = created[ib];
+    const a2a = await runA2APrechat({
+      initiatorUserId: a.userId,
+      targetUserId: b.userId,
+      mode: "demo",
+      maxRoundsOverride: rounds,
+    });
+
+    const dump = JSON.stringify(a2a);
+    const leakedHere = allSecrets.filter((s) => dump.includes(s));
+    leakedHere.forEach((s) => leakedSecretsSet.add(s));
+
+    pairResults.push({
+      pair: [a.userId, b.userId] as [string, string],
+      labelA: a.agentName,
+      labelB: b.agentName,
+      a2a,
+      leakedSecrets: leakedHere,
+    });
+  }
+
+  const leakedSecrets = Array.from(leakedSecretsSet);
 
   logAudit({
-    actorUserId: a.userId,
-    action: "dual_agent_lab_a2a",
+    actorUserId: created[0].userId,
+    action: "multi_agent_lab_a2a",
     targetType: "a2a_session",
-    targetId: a2a.session.id,
+    targetId: pairResults[0]?.a2a.session.id || "multi",
     allowed: true,
-    detail: `用户自建双 Agent（${body.agentA.agentName} × ${body.agentB.agentName}）并完成 ${a2a.session.rounds_used} 轮 A2A 测验（私有泄露=${leakedA || leakedB}）`,
+    detail: `用户一次自建 ${created.length} 个 Agent（${created
+      .map((c) => c.agentName)
+      .join(" / ")}）并完成 ${pairResults.length} 组 A2A 测验（私有泄露数=${leakedSecrets.length}）`,
   });
 
   return NextResponse.json({
-    agentA: a,
-    agentB: b,
-    a2a,
+    agentA: created[0],
+    agentB: created[1],
+    createdAgents: created,
+    a2a: pairResults[0].a2a,
+    pairResults,
     privacyCheck: {
-      passed: !leakedA && !leakedB,
-      leakedA,
-      leakedB,
+      passed: leakedSecrets.length === 0,
+      totalChecked: allSecrets.length,
+      leakedSecrets,
+      leakedA: leakedSecrets.includes(drafts[0].privateSecret?.trim() || ""),
+      leakedB: leakedSecrets.includes(drafts[1].privateSecret?.trim() || ""),
     },
   });
 }
