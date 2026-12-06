@@ -5,6 +5,24 @@
 
 ---
 
+## 0. ✅ 已上线
+
+| 项 | 值 |
+|---|---|
+| **评审用链接** | **https://www.modelscope.cn/studios/zxy615/zhiyu-hackathon-s3** |
+| 应用独立域名 | https://zxy615-zhiyu-hackathon-s3.ms.show （创空间 iframe 的真实 src） |
+| 状态 | `Running` · `public` · `docker` · `platform/2v-cpu-8g-mem`（免费档） |
+| 部署提交 | `bdb291f` |
+| 数据库 | `/mnt/workspace/zhiyu.db`（持久卷，重启不丢） |
+| 构建耗时 | 00:47:04 → 00:50:51（约 3 分 47 秒），镜像 145 MB |
+| 运行日志 | 无 ERROR / Exception / 端口报错 |
+
+**验活状态说明（如实记录）**：平台状态、构建日志、运行日志三项均为正常，应用在容器内 `http://0.0.0.0:7860` 启动成功（日志：`Network: http://0.0.0.0:7860`）。
+但**本机无法对 `.ms.show` 做 HTTP 端到端验证**——本机走本地代理（`127.0.0.1:7897`），`ms.show` 被解析成代理的 fake-ip `198.18.0.6`，公网 DNS 返回的也是假地址 `fdfe:dcba:9876::17`，经代理与直连均握手失败 / 502。
+**因此必须用手机 4G 打开上面的链接亲自确认**，见第 10 节。
+
+---
+
 ## 1. 本机已找到的东西
 
 | 项目 | 位置 / 结论 |
@@ -157,3 +175,26 @@ https://www.modelscope.cn/studios/zxy615/zhiyu-hackathon-s3
 
 结论：**绑定阿里云之后，魔搭是这套作品在国内最好用的公网部署方案**（延迟低、不用备案、不用自己的服务器）。
 如果暂时不想绑阿里云，先走 `DEPLOY.md` 里的 Render 或香港云主机顶上。
+
+---
+
+## 10. 上线验收清单（用手机流量做，别用本机）
+
+1. **关掉 Wi-Fi，用手机 4G/5G** 打开 https://www.modelscope.cn/studios/zxy615/zhiyu-hackathon-s3
+   —— 别用家里/公司宽带，那经常走代理，测了等于没测。
+2. 页面能渲染 = 通过（如果只看到加载圈，见下面第 4 条）。
+3. 直连应用域名验接口：`https://zxy615-zhiyu-hackathon-s3.ms.show/api/health`
+   期望返回 `{"ok":true,"db":{"ok":true,"agentCount":3},...}`。
+   - `agentCount` 是 3 说明**首次启动的演示数据播种成功**，评委能直接看到完整演示态；
+   - `zhihuCli.available` 为 `false` 是 **Linux 容器的预期结果**（CLI 是 Windows exe），不是 bug。
+4. 长时间无人访问后免费实例可能被回收/休眠，第一次打开要等冷启动。**评审开始前 10 分钟先手动打开一次预热。**
+5. 若 iframe 里白屏但接口地址正常，说明是跨域/域名解析问题，改用独立域名直接打开给评委。
+
+改代码后的更新流程：
+
+```powershell
+git add -A; git commit -m "..."          # 本地提交
+git push origin main                      # 同步 GitHub
+git -c credential.helper= push https://oauth2:<token>@www.modelscope.cn/studios/zxy615/zhiyu-hackathon-s3.git main:master
+modelscope studio deploy zxy615/zhiyu-hackathon-s3   # 重新构建部署
+```

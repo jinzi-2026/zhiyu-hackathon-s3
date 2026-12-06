@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1024px;
+      height: 1024px;
+      overflow: hidden;
+      background: #1c1917;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .icon {
+      position: relative;
+      width: 1024px;
+      height: 1024px;
+      background: radial-gradient(circle at 22% 18%, #292524 0%, #161412 68%, #0d0c0b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(250, 247, 242, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 247, 242, 0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .frame {
+      position: absolute;
+      inset: 58px;
+      border: 3px solid rgba(250, 247, 242, 0.22);
+      border-radius: 64px;
+    }
+    .frame-inner {
+      position: absolute;
+      inset: 82px;
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      border-radius: 48px;
+    }
+    .orbit {
+      position: absolute;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.34);
+    }
+    .accent-dot-1 {
+      position: absolute;
+      top: 162px;
+      right: 222px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #2563eb;
+      box-shadow: 0 0 36px rgba(37, 99, 235, 0.9);
+      border: 4px solid #e0f2fe;
+    }
+    .accent-dot-2 {
+      position: absolute;
+      bottom: 205px;
+      left: 205px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.85);
+    }
+    .monogram {
+      position: relative;
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      font-size: 460px;
+      font-weight: 800;
+      color: #faf7f2;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      margin-top: -28px;
+    }
+    .sub-tag {
+      position: relative;
+      margin-top: 26px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="icon">
+    <div class="grid"></div>
+    <div class="frame"></div>
+    <div class="frame-inner"></div>
+    <div class="orbit"></div>
+    <div class="accent-dot-1"></div>
+    <div class="accent-dot-2"></div>
+    <div class="monogram">知</div>
+    <div class="sub-tag">ZHIYU</div>
+  </div>
+</body>
+</html>
