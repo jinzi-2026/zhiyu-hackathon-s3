@@ -29,6 +29,9 @@ export type SkillVerificationLevel =
   | "evidence_backed"
   | "execution_verified";
 
+export type AutonomyLevel = 0 | 1 | 2 | 3;
+export type ExploreStyle = "focused" | "balanced" | "cross_domain";
+
 export interface AgentProfile {
   id: string;
   user_id: string;
@@ -44,9 +47,63 @@ export interface AgentProfile {
   auto_prechat_enabled: number; // 0 | 1
   max_prechat_rounds: number;
   max_prechat_budget_usd: number;
+  autonomy_level: AutonomyLevel;
+  daily_patrol_limit: number;
+  auto_connect_threshold: number;
+  open_explore_style: ExploreStyle;
+  is_external: number; // 0 | 1
+  external_endpoint: string | null;
   avatar_color: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface CognitionBrief {
+  ownerUserId: string;
+  ownerName: string;
+  agentName: string;
+  ownerFocus: string;
+  myStrengths: string[];
+  missingComplements: string[];
+  searchKeywords: string[];
+  privacyRedlines: string[];
+  internalMemoryCount: number;
+  discoverableMemoryCount: number;
+  generatedAt: string;
+}
+
+export interface PatrolStep {
+  targetUserId: string;
+  targetUserName: string;
+  targetAgentName: string;
+  targetHeadline: string;
+  isExternal: boolean;
+  fitScore: number;
+  action:
+    | "skipped_cooldown"
+    | "skipped_low_fit"
+    | "skipped_limit"
+    | "recommended_only"
+    | "prechat_completed"
+    | "auto_connected_workspace";
+  reasoning: string;
+  sessionId?: string | null;
+  opportunityId?: string | null;
+  workspaceId?: string | null;
+}
+
+export interface PatrolRun {
+  id: string;
+  owner_user_id: string;
+  autonomy_level: AutonomyLevel;
+  explore_style: ExploreStyle;
+  cognition_brief_json: string;
+  scanned_count: number;
+  contacted_count: number;
+  matched_count: number;
+  auto_connected_count: number;
+  steps_json: string;
+  created_at: string;
 }
 
 export interface KnowledgeItem {

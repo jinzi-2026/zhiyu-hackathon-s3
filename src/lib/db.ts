@@ -7,7 +7,7 @@ import type { Scene3DConfig } from "./types";
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = process.env.ZHIYU_DB_PATH || path.join(DATA_DIR, "zhiyu.db");
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 declare global {
   // eslint-disable-next-line no-var
@@ -138,6 +138,12 @@ function initSchema(db: DatabaseSync) {
       auto_prechat_enabled INTEGER NOT NULL DEFAULT 1,
       max_prechat_rounds INTEGER NOT NULL DEFAULT 4,
       max_prechat_budget_usd REAL NOT NULL DEFAULT 0.08,
+      autonomy_level INTEGER NOT NULL DEFAULT 2,
+      daily_patrol_limit INTEGER NOT NULL DEFAULT 3,
+      auto_connect_threshold INTEGER NOT NULL DEFAULT 75,
+      open_explore_style TEXT NOT NULL DEFAULT 'balanced',
+      is_external INTEGER NOT NULL DEFAULT 0,
+      external_endpoint TEXT,
       avatar_color TEXT NOT NULL DEFAULT '#2563eb',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
@@ -394,7 +400,43 @@ function initSchema(db: DatabaseSync) {
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS patrol_runs (
+      id TEXT PRIMARY KEY,
+      owner_user_id TEXT NOT NULL,
+      autonomy_level INTEGER NOT NULL DEFAULT 2,
+      explore_style TEXT NOT NULL DEFAULT 'balanced',
+      cognition_brief_json TEXT NOT NULL DEFAULT '{}',
+      scanned_count INTEGER NOT NULL DEFAULT 0,
+      contacted_count INTEGER NOT NULL DEFAULT 0,
+      matched_count INTEGER NOT NULL DEFAULT 0,
+      auto_connected_count INTEGER NOT NULL DEFAULT 0,
+      steps_json TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL
+    );
   `);
+
+  // Safe idempotent column migrations for existing databases
+  const agentCols = db.prepare("PRAGMA table_info(agents)").all() as Array<{ name: string }>;
+  const colNames = new Set(agentCols.map((c) => c.name));
+  if (!colNames.has("autonomy_level")) {
+    db.exec("ALTER TABLE agents ADD COLUMN autonomy_level INTEGER NOT NULL DEFAULT 2;");
+  }
+  if (!colNames.has("daily_patrol_limit")) {
+    db.exec("ALTER TABLE agents ADD COLUMN daily_patrol_limit INTEGER NOT NULL DEFAULT 3;");
+  }
+  if (!colNames.has("auto_connect_threshold")) {
+    db.exec("ALTER TABLE agents ADD COLUMN auto_connect_threshold INTEGER NOT NULL DEFAULT 75;");
+  }
+  if (!colNames.has("open_explore_style")) {
+    db.exec("ALTER TABLE agents ADD COLUMN open_explore_style TEXT NOT NULL DEFAULT 'balanced';");
+  }
+  if (!colNames.has("is_external")) {
+    db.exec("ALTER TABLE agents ADD COLUMN is_external INTEGER NOT NULL DEFAULT 0;");
+  }
+  if (!colNames.has("external_endpoint")) {
+    db.exec("ALTER TABLE agents ADD COLUMN external_endpoint TEXT;");
+  }
 }
 
 export const DEFAULT_SCENE_3D: Scene3DConfig = {

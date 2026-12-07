@@ -17,6 +17,10 @@ const UpdateAgentSchema = z.object({
   auto_prechat_enabled: z.boolean().optional(),
   max_prechat_rounds: z.number().int().min(1).max(5).optional(),
   max_prechat_budget_usd: z.number().min(0.01).max(1).optional(),
+  autonomy_level: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  daily_patrol_limit: z.number().int().min(1).max(6).optional(),
+  auto_connect_threshold: z.number().int().min(50).max(95).optional(),
+  open_explore_style: z.enum(["focused", "balanced", "cross_domain"]).optional(),
 });
 
 const CreateAgentSchema = z.object({
@@ -85,6 +89,10 @@ export async function PATCH(request: Request) {
         auto_prechat_enabled = ?,
         max_prechat_rounds = ?,
         max_prechat_budget_usd = ?,
+        autonomy_level = ?,
+        daily_patrol_limit = ?,
+        auto_connect_threshold = ?,
+        open_explore_style = ?,
         updated_at = ?
     WHERE user_id = ?
   `).run(
@@ -111,6 +119,10 @@ export async function PATCH(request: Request) {
       : current.auto_prechat_enabled,
     d.max_prechat_rounds ?? current.max_prechat_rounds,
     d.max_prechat_budget_usd ?? current.max_prechat_budget_usd,
+    d.autonomy_level ?? current.autonomy_level ?? 2,
+    d.daily_patrol_limit ?? current.daily_patrol_limit ?? 3,
+    d.auto_connect_threshold ?? current.auto_connect_threshold ?? 75,
+    d.open_explore_style ?? current.open_explore_style ?? "balanced",
     nowIso(),
     userId
   );
@@ -122,7 +134,7 @@ export async function PATCH(request: Request) {
     targetType: "agent",
     targetId: current.id,
     allowed: true,
-    detail: `更新个人 Agent 配置（长期记忆=${d.long_term_memory_enabled ?? Boolean(current.long_term_memory_enabled)}）`,
+    detail: `更新个人 Agent 配置（自主权限=L${d.autonomy_level ?? current.autonomy_level ?? 2}，探索风格=${d.open_explore_style ?? current.open_explore_style ?? "balanced"}）`,
   });
 
   const updated = db.prepare("SELECT * FROM agents WHERE user_id = ?").get(userId);

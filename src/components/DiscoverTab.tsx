@@ -22,6 +22,7 @@ import type { VisualScreeningBrief } from "@/lib/reception-engine";
 import FarNorthPanel from "./FarNorthPanel";
 import KnowledgeTown3D from "./KnowledgeTown3D";
 import DualAgentLab from "./DualAgentLab";
+import AutonomousPatrolPanel from "./AutonomousPatrolPanel";
 
 interface Props {
   userId: string;
@@ -39,7 +40,7 @@ const VERDICT_BADGE: Record<
 };
 
 export default function DiscoverTab({ userId, mode, onOpenWorkspace }: Props) {
-  const [flowTab, setFlowTab] = useState<"inbound" | "outbound" | "far_north" | "town_lab">("town_lab");
+  const [flowTab, setFlowTab] = useState<"patrol" | "inbound" | "outbound" | "far_north" | "town_lab">("patrol");
   const [activeTownPair, setActiveTownPair] = useState<[string, string] | null>(null);
 
   // Flow 1: Inbound Reception state
@@ -196,6 +197,15 @@ export default function DiscoverTab({ userId, mode, onOpenWorkspace }: Props) {
         <div className="flex flex-wrap rounded-lg border border-[#ddd4c6] bg-[#f3ede3] p-1 text-xs">
           <button
             type="button"
+            onClick={() => setFlowTab("patrol")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold transition ${
+              flowTab === "patrol" ? "bg-indigo-600 text-white shadow-xs" : "text-indigo-900 hover:bg-indigo-50"
+            }`}
+          >
+            🚀 自主寻人巡航
+          </button>
+          <button
+            type="button"
             onClick={() => setFlowTab("inbound")}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
               flowTab === "inbound" ? "bg-[#1c1917] text-[#faf7f2] shadow-2xs" : "text-stone-600 hover:text-stone-900"
@@ -212,7 +222,7 @@ export default function DiscoverTab({ userId, mode, onOpenWorkspace }: Props) {
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            主动 A2A 预交流
+            A2A 机会卡 ({opportunities.length})
           </button>
           <button
             type="button"
@@ -239,6 +249,17 @@ export default function DiscoverTab({ userId, mode, onOpenWorkspace }: Props) {
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
           {error}
         </div>
+      )}
+
+      {/* ==================== FLOW 0: AUTONOMOUS COGNITION-DRIVEN PATROL ==================== */}
+      {flowTab === "patrol" && (
+        <AutonomousPatrolPanel
+          userId={userId}
+          mode={mode}
+          onOpenWorkspace={onOpenWorkspace}
+          onPatrolCompleted={loadData}
+          onGoToOutbound={() => setFlowTab("outbound")}
+        />
       )}
 
       {/* ==================== FLOW 4: 3D KNOWLEDGE TOWN & DUAL-AGENT A2A LAB ==================== */}
@@ -600,9 +621,14 @@ export default function DiscoverTab({ userId, mode, onOpenWorkspace }: Props) {
                       <Bot className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-slate-900">{c.userName}</span>
                         <span className="text-xs text-slate-500">· {c.agentName}</span>
+                        {c.isExternal && (
+                          <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                            外部开放接入
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-slate-600">{c.headline}</div>
                     </div>

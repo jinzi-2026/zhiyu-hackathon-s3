@@ -18,6 +18,8 @@ export interface CandidateMatch {
   agentName: string;
   headline: string;
   avatarColor: string;
+  isExternal: boolean;
+  autonomyLevel: number;
   score: number;
   isCooldownBlocked: boolean;
   complementaryReasons: string[];
@@ -111,6 +113,8 @@ export function discoverCandidates(actorUserId: string): CandidateMatch[] {
       agentName: peer.agent_name,
       headline: peer.headline,
       avatarColor: peer.avatar_color,
+      isExternal: Boolean(peer.is_external),
+      autonomyLevel: peer.autonomy_level ?? 2,
       score,
       isCooldownBlocked: Boolean(cooldown),
       complementaryReasons: reasons,
@@ -131,7 +135,31 @@ export function discoverCandidates(actorUserId: string): CandidateMatch[] {
   return results;
 }
 
-function computeComplementarity(
+function extractSemanticTokens(text: string): string[] {
+  const stopWords = new Set([
+    "我们", "你们", "他们", "目前", "现在", "希望", "可以", "能够", "需要", "寻找",
+    "研究", "问题", "方法", "系统", "进行", "通过", "基于", "结合", "以及", "一个",
+    "公开", "资料", "经验", "合作", "一起", "验证", "模型", "场景", "领域", "数据",
+  ]);
+  const tokens = new Set<string>();
+  const latinMatches = text.toLowerCase().match(/[a-z0-9][a-z0-9_-]{1,20}/g) || [];
+  for (const w of latinMatches) {
+    if (!stopWords.has(w)) tokens.add(w);
+  }
+  const cjkRuns = text.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+  for (const run of cjkRuns) {
+    for (let i = 0; i <= run.length - 2; i++) {
+      const bi = run.slice(i, i + 2);
+      if (!stopWords.has(bi)) tokens.add(bi);
+    }
+    if (run.length >= 3 && run.length <= 6 && !stopWords.has(run)) {
+      tokens.add(run);
+    }
+  }
+  return Array.from(tokens);
+}
+
+export function computeComplementarity(
   selfText: string,
   peerText: string,
   peerMemories: MemoryItem[],
@@ -165,6 +193,24 @@ function computeComplementarity(
       reason: "对方具备一手跨学科问题定义，可作为综述框架与方法学反例分析的真实案例。",
       bonus: 22,
     },
+    {
+      a: /脑机|EEG|神经|穿戴|医疗|算法|解码/,
+      b: /芯片|NPU|边缘|低功耗|量化|硬件|嵌入式|FPGA|时延/,
+      reason: "算法/感知侧与低功耗边缘硬件部署侧形成典型软硬协同互补。",
+      bonus: 32,
+    },
+    {
+      a: /芯片|NPU|边缘|低功耗|量化|硬件|嵌入式|FPGA/,
+      b: /脑机|EEG|神经|穿戴|医疗|机器人|视觉|SLAM|算法/,
+      reason: "对方具备真实前沿算法场景，可直接验证底层硬件/量化工具链的端到端收益。",
+      bonus: 32,
+    },
+    {
+      a: /Agent|智能体|多智能体|大模型|LLM|知识图谱|RAG/i,
+      b: /安全|隐私|协议|评测|对齐|可视化|交互|硬件|具身/i,
+      reason: "智能体系统能力与评测/协议/具身落地方向存在高价值跨界协作接口。",
+      bonus: 24,
+    },
   ];
 
   for (const pair of domainPairs) {
@@ -172,6 +218,17 @@ function computeComplementarity(
       score += pair.bonus;
       reasons.push(pair.reason);
     }
+  }
+
+  // General semantic token overlap so ANY arbitrary domain agent can be discovered
+  const selfTokens = extractSemanticTokens(selfText);
+  const peerTokenSet = new Set(extractSemanticTokens(peerText));
+  const sharedTokens = selfTokens.filter((t) => peerTokenSet.has(t));
+  if (sharedTokens.length >= 2) {
+    const overlapBonus = Math.min(26, sharedTokens.length * 4);
+    score += overlapBonus;
+    const sample = sharedTokens.slice(0, 5).join("、");
+    reasons.push(`通用语义锚点重合（${sample}），双方在具体技术约束或研究语境上具备直接对话基础。`);
   }
 
   // Respect explicit capability restrictions in active memories!
@@ -194,7 +251,7 @@ function computeComplementarity(
   }
 
   if (reasons.length === 0) {
-    reasons.push("双方在公开研究目标中存在一定交叉，建议通过限轮预交流确认是否存在具体可推进问题。");
+    reasons.push("双方在公开研究目标中存在潜在跨界视角差异，适合通过限轮预交流试探是否存在意外切入点。");
   }
 
   return {

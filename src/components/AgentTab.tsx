@@ -12,7 +12,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import type { AgentProfile, DemandCard, KnowledgeItem, SkillItem } from "@/lib/types";
+import type { AgentProfile, AutonomyLevel, DemandCard, ExploreStyle, KnowledgeItem, SkillItem } from "@/lib/types";
 import type { ZhihuHotItem, ZhihuSearchHit } from "@/lib/zhihu-cli";
 
 interface Props {
@@ -58,6 +58,10 @@ export default function AgentTab({
   const [shareBoundary, setShareBoundary] = useState("");
   const [maxRounds, setMaxRounds] = useState(4);
   const [maxBudget, setMaxBudget] = useState(0.08);
+  const [autonomyLevel, setAutonomyLevel] = useState<AutonomyLevel>(2);
+  const [dailyPatrolLimit, setDailyPatrolLimit] = useState(3);
+  const [autoConnectThreshold, setAutoConnectThreshold] = useState(75);
+  const [exploreStyle, setExploreStyle] = useState<ExploreStyle>("balanced");
 
   // Import knowledge state (manual + article URL + .md/.txt file upload)
   const [kTitle, setKTitle] = useState("");
@@ -138,6 +142,10 @@ export default function AgentTab({
         setShareBoundary(aData.agent.share_boundary);
         setMaxRounds(aData.agent.max_prechat_rounds);
         setMaxBudget(aData.agent.max_prechat_budget_usd);
+        setAutonomyLevel((aData.agent.autonomy_level ?? 2) as AutonomyLevel);
+        setDailyPatrolLimit(aData.agent.daily_patrol_limit ?? 3);
+        setAutoConnectThreshold(aData.agent.auto_connect_threshold ?? 75);
+        setExploreStyle((aData.agent.open_explore_style ?? "balanced") as ExploreStyle);
       }
     } finally {
       setLoading(false);
@@ -285,6 +293,27 @@ export default function AgentTab({
     loadData();
   }, [userId]);
 
+  const handleUpdateAutonomy = async (patch: {
+    autonomy_level?: AutonomyLevel;
+    daily_patrol_limit?: number;
+    auto_connect_threshold?: number;
+    open_explore_style?: ExploreStyle;
+  }) => {
+    setSaving(true);
+    setFeedback(null);
+    const res = await fetch("/api/agent", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    setSaving(false);
+    if (res.ok) {
+      setFeedback("Agent 自主寻人权限已更新，可立即前往「发现 → 自主寻人巡航」放飞执行。");
+      await loadData();
+      await onRefreshSession();
+    }
+  };
+
   const handleSaveProfile = async () => {
     setSaving(true);
     setFeedback(null);
@@ -297,6 +326,10 @@ export default function AgentTab({
         share_boundary: shareBoundary,
         max_prechat_rounds: maxRounds,
         max_prechat_budget_usd: maxBudget,
+        autonomy_level: autonomyLevel,
+        daily_patrol_limit: dailyPatrolLimit,
+        auto_connect_threshold: autoConnectThreshold,
+        open_explore_style: exploreStyle,
       }),
     });
     setSaving(false);
@@ -626,11 +659,95 @@ export default function AgentTab({
           <button
             type="button"
             onClick={() => onNavigateTab("discover")}
+            className="rounded-lg bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700"
+          >
+            🚀 放飞 Agent 自主寻人 →
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab("discover")}
             className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-1.5 font-medium text-cyan-900 hover:bg-cyan-100"
           >
             ❄️ 去极北之地开圆桌 →
           </button>
           {hotError && <span className="text-[11px] text-rose-700">（{hotError}）</span>}
+        </div>
+
+        {/* Open Autonomy Authorization Strip */}
+        <div className="rounded-xl border border-indigo-200/80 bg-white/90 p-4 space-y-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold text-slate-900">
+              <Shield className="h-4 w-4 text-indigo-600" />
+              自主寻人权限授权（允许 Agent 凭对我的认知主动寻找其他 Agent）
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+              <label className="flex items-center gap-1">
+                单次最多拜访
+                <input
+                  type="number"
+                  min={1}
+                  max={6}
+                  value={dailyPatrolLimit}
+                  onChange={(e) => {
+                    const v = Math.max(1, Math.min(6, Number(e.target.value) || 1));
+                    setDailyPatrolLimit(v);
+                    handleUpdateAutonomy({ daily_patrol_limit: v });
+                  }}
+                  className="w-12 rounded border border-slate-300 px-1.5 py-0.5 text-center"
+                />
+                位
+              </label>
+              <label className="flex items-center gap-1">
+                L3 直连阈值
+                <input
+                  type="number"
+                  min={50}
+                  max={95}
+                  step={5}
+                  value={autoConnectThreshold}
+                  onChange={(e) => {
+                    const v = Math.max(50, Math.min(95, Number(e.target.value) || 75));
+                    setAutoConnectThreshold(v);
+                    handleUpdateAutonomy({ auto_connect_threshold: v });
+                  }}
+                  className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center"
+                />
+                %
+              </label>
+            </div>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                { lvl: 0 as AutonomyLevel, title: "L0 · 被动接待", desc: "不主动外出，仅等待来访" },
+                { lvl: 1 as AutonomyLevel, title: "L1 · 自主巡航推荐", desc: "出门寻人，带回推荐等你点头" },
+                { lvl: 2 as AutonomyLevel, title: "L2 · 自主破冰预交流", desc: "自己挑人聊完，带回机会卡" },
+                { lvl: 3 as AutonomyLevel, title: "L3 · 开放直连", desc: "高匹配自动预建协作空间草案" },
+              ]
+            ).map((opt) => {
+              const active = autonomyLevel === opt.lvl;
+              return (
+                <button
+                  key={opt.lvl}
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setAutonomyLevel(opt.lvl);
+                    handleUpdateAutonomy({ autonomy_level: opt.lvl });
+                  }}
+                  className={`rounded-lg border px-3 py-2 text-left transition ${
+                    active
+                      ? "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500/30"
+                      : "border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-white"
+                  }`}
+                >
+                  <div className="font-semibold">{opt.title}</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {hotItems.length > 0 && (
